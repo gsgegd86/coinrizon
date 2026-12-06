@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="data:,">
 <title>Coinrizon — App</title>
+<script>
+/* play-money demo session guard: the app only opens for a signed-in demo account */
+(function(){
+  var ok=false;
+  try{ var s=JSON.parse(localStorage.getItem('cz_session_v1')); ok=!!(s&&s.email); }catch(e){}
+  if(!ok) location.replace('index.html#/login');
+})();
+</script>
 <style>
 :root{
   --bg:#050a07; --card:#0a1a2e; --card2:#0c2038; --line:rgba(47,107,255,.13);
@@ -16,7 +25,7 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font)
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 .demo{color:#6b7a86;font-size:9.5px;text-align:center;padding:6px 12px 2px;letter-spacing:.3px;background:none;border:0}
-.shell{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:124px;position:relative;display:flex;flex-direction:column}
+.shell{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:156px;position:relative;display:flex;flex-direction:column}
 
 /* header */
 .hd{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;position:sticky;top:0;z-index:20;
@@ -194,6 +203,11 @@ button{font-family:inherit;cursor:pointer}
 <script>
 var app = document.getElementById('app');
 
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function czSoon(t){ if(window.__czToast) window.__czToast(t+' is not part of this play-money demo.'); return false; }
+function czLogout(){ if(window.CZ) window.CZ.logout(); location.href='index.html#/'; return false; }
+
 var I = {
   home:'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></svg>',
   team:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.4c3 .2 5.5 2.5 5.5 5.6"/></svg>',
@@ -263,59 +277,84 @@ home: function(){
 },
 
 assets: function(){
-  return '<div class="prof"><div class="logo">C</div><div><h2>Hi, Demo Trader</h2><p>UID: 0000000 <span style="opacity:.6">⧉</span></p></div><div class="sup">'+I.sup+'</div></div>'+
-  '<div class="balc"><div class="lb">Total Assets (USDT) <span style="opacity:.6">◉</span></div>'+
-    '<div class="big">0</div><div class="eq">≈ 0.00</div>'+
+  var u=(window.CZ&&window.CZ.session())||{name:'Demo Trader',email:'',role:'user'};
+  var bal=(window.__czBal?window.__czBal():0);
+  var uid=(window.__czUid?window.__czUid():'0000000');
+  var admin=(u.role==='admin');
+  function soon(t){ return ' onclick="return czSoon(\''+t+'\')"'; }
+  return '<div class="prof"><div class="logo">C</div><div><h2>Hi, '+esc(u.name)+'</h2><p>UID: '+uid+' <span style="opacity:.6">⧉</span></p></div><div class="sup">'+I.sup+'</div></div>'+
+  '<div class="balc"><div class="lb">Play balance (USDT) <span style="opacity:.6">◉</span></div>'+
+    '<div class="big">'+money(bal)+'</div><div class="eq">demo credits, no real value</div>'+
     '<svg viewBox="0 0 300 54" preserveAspectRatio="none"><path d="M0 40 Q40 20 80 34 T160 26 T240 38 T300 30" fill="none" stroke="#3b6ea8" stroke-width="2" opacity=".7"/></svg></div>'+
   '<div class="b2"><a class="p" href="#/deposit" style="text-align:center;text-decoration:none">Deposit</a><a class="s" href="#/withdraw" style="text-align:center;text-decoration:none">Withdraw</a></div>'+
   '<div class="list">'+
-    '<a class="r" href="#/deposit">'+I.wallet+'<span>Deposit/Withdrawal Record</span><span class="v"></span></a>'+
-    '<a class="r" href="#/assets">'+I.chart+'<span>Asset Details</span><span class="v"></span></a>'+
-    '<a class="r" href="#/assets">'+I.chart+'<span>Profit/Loss Report</span><span class="v"></span></a>'+
-    '<a class="r" href="#/assets">'+I.lang+'<span>Language Settings</span><span class="v">English</span></a>'+
-    '<a class="r" href="#/assets">'+I.tag+'<span>Pricing Settings</span><span class="v">USD</span></a>'+
+    '<a class="r" href="#/records">'+I.wallet+'<span>Deposit/Withdrawal Record</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets"'+soon('Asset details')+'>'+I.chart+'<span>Asset Details</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets"'+soon('Profit and loss report')+'>'+I.chart+'<span>Profit/Loss Report</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets"'+soon('Language settings')+'>'+I.lang+'<span>Language Settings</span><span class="v">English</span></a>'+
+    '<a class="r" href="#/assets"'+soon('Pricing settings')+'>'+I.tag+'<span>Pricing Settings</span><span class="v">USD</span></a>'+
     '<a class="r" href="#/group">'+I.invite+'<span>Invite</span><span class="v"></span></a>'+
-    '<a class="r" href="#/assets">'+I.shield+'<span>Security Settings</span><span class="v"></span></a>'+
-    '<a class="r" href="#/assets">'+I.link+'<span>Account Binding</span><span class="v"></span></a>'+
-    '<a class="r" href="#/assets">'+I.app+'<span>App Download</span><span class="v"></span></a>'+
-    '<a class="r" href="#/assets">'+I.out+'<span>Log Out</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets"'+soon('Security settings')+'>'+I.shield+'<span>Security Settings</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets"'+soon('Account binding')+'>'+I.link+'<span>Account Binding</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets"'+soon('App download')+'>'+I.app+'<span>App Download</span><span class="v"></span></a>'+
+    (admin?'<a class="r" href="#/admin"><span style="color:#9fc0ff">Admin panel</span><span class="v">demo ›</span></a>':'')+
+    '<a class="r" href="#/" onclick="return czLogout()">'+I.out+'<span>Log Out</span><span class="v"></span></a>'+
   '</div>'+tabbar('assets');
 },
-
 deposit: function(){
-  return '<div class="pgh"><a class="bk" href="#/assets">'+I.back+'</a><h1>Deposit</h1><a class="rt" href="#/deposit">Record</a></div>'+
-  '<div class="tabs"><b class="on">Cryptocurrency</b><b>Legal tender</b></div>'+
-  '<div class="row-sel" onclick="openSheet()"><span>Type</span><span class="val" id="typeVal">Select Type</span></div>'+
+  return '<div class="pgh"><a class="bk" href="#/assets">'+I.back+'</a><h1>Deposit</h1><a class="rt" href="#/records">Record</a></div>'+
+  '<div class="lbl" style="margin-top:14px">Demo network</div>'+
+  '<div class="row-sel" onclick="openSheet()"><span>Network</span><span class="val" id="typeVal">USDT (TRC20)</span></div>'+
   '<div class="lbl">Deposit Amount</div>'+
-  '<div class="inp"><input placeholder="Please enter the deposit amount" inputmode="decimal"></div>'+
+  '<div class="inp"><input id="depAmt" placeholder="Please enter the deposit amount" inputmode="decimal"></div>'+
   '<div class="hint" id="minHint">Minimum deposit: 30 USDT</div>'+
-  '<button class="submit">Submit</button>'+
-  '<div class="tips">Pick a network, enter an amount and submit. The request appears in the admin queue for approval.</div>'+
+  '<button class="submit" id="depGo">Submit demo deposit</button>'+
+  '<div id="czRef"></div>'+
+  '<div class="tips">Play money only. This creates a demo request with a fake reference, an admin approves or rejects it and the play balance moves. No wallet address, no blockchain, no real funds.</div>'+
   '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
-    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="closeSheet()">Cancel</b></div></div>'+
+    '<b data-net="usdt-trc20" onclick="pickNet(this)">USDT (TRC20)</b>'+
+    '<b data-net="trx" onclick="pickNet(this)">TRX (TRON)</b>'+
+    '<b onclick="closeSheet()">Cancel</b></div></div>'+
   tabbar('');
 },
-
 withdraw: function(){
-  return '<div class="pgh"><a class="bk" href="#/assets">'+I.back+'</a><h1>Withdraw</h1><a class="rt" href="#/deposit">Record</a></div>'+
-  '<div class="tabs"><b class="on">Cryptocurrency</b><b>Legal tender</b></div>'+
-  '<div class="row-sel" onclick="openSheet()"><span>Type</span><span class="val" id="typeVal">Select Type</span></div>'+
-  '<div style="text-align:center;margin-top:12px;color:var(--green3);font-size:13px;font-weight:600">0 USDT</div>'+
+  var bal=(window.__czBal?window.__czBal():0);
+  return '<div class="pgh"><a class="bk" href="#/assets">'+I.back+'</a><h1>Withdraw</h1><a class="rt" href="#/records">Record</a></div>'+
+  '<div class="lbl" style="margin-top:14px">Demo network</div>'+
+  '<div class="row-sel" onclick="openSheet()"><span>Network</span><span class="val" id="typeVal">USDT (TRC20)</span></div>'+
+  '<div style="text-align:center;margin-top:12px;color:var(--green3);font-size:13px;font-weight:600">'+money(bal)+' USDT</div>'+
   '<div class="lbl">Withdrawal Amount</div>'+
   '<div class="inp"><input id="wamt" placeholder="Please enter the withdrawal amount" inputmode="decimal" oninput="feeCalc()"></div>'+
   '<div class="hint" id="wMinHint">Minimum withdrawal: 30 USDT</div>'+
-  '<div style="margin:12px 12px 0;font-size:11.5px;color:#a9c4b6">Transaction Fee: <span id="fee" style="float:right">0.00 USDT</span></div>'+
+  '<div style="margin:12px 12px 0;font-size:11.5px;color:#a9c4b6">Demo fee: <span id="fee" style="float:right">0.00 USDT</span></div>'+
   '<div style="margin:6px 12px 0;font-size:11.5px;color:#a9c4b6">Credited amount: <span id="cred" style="float:right">0.00 USDT</span></div>'+
-  '<div class="lbl">Receiving Address</div>'+
-  '<div class="inp"><input placeholder="Enter your receiving address"></div>'+
   '<div class="lbl">Login Password</div>'+
   '<div class="inp"><input id="wpass" type="password" placeholder="Enter your login password"></div>'+
-  '<button class="submit">Submit</button>'+
+  '<button class="submit" id="wGo">Submit demo withdrawal</button>'+
+  '<div id="czRef"></div>'+
+  '<div class="tips">Play money only. No address is collected and nothing is sent anywhere. An admin approves or rejects the demo request.</div>'+
   '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
-    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="closeSheet()">Cancel</b></div></div>'+
+    '<b data-net="usdt-trc20" onclick="pickNet(this)">USDT (TRC20)</b>'+
+    '<b data-net="trx" onclick="pickNet(this)">TRX (TRON)</b>'+
+    '<b onclick="closeSheet()">Cancel</b></div></div>'+
   tabbar('');
 },
 
+records: function(){
+  var r=(window.__czRequests?window.__czRequests():{deposits:[],withdrawals:[]});
+  function tbl(list,kind){
+    if(!list.length) return '<div class="tips">No '+kind+' requests yet.</div>';
+    return '<div class="tbl"><div class="h"><span>Reference</span><span>Amount</span><span>Status</span></div>'+
+      list.map(function(x){
+        return '<div class="r"><span>'+esc(x.ref)+'</span><span>'+money(x.amount)+' '+esc(x.unit)+'</span><span>'+esc(x.status)+'</span></div>';
+      }).join('')+'</div>';
+  }
+  return '<div class="pgh"><a class="bk" href="#/assets">'+I.back+'</a><h1>Record</h1><a class="rt" href="#/assets">Assets</a></div>'+
+  '<div class="lbl">Deposit requests</div>'+tbl(r.deposits,'deposit')+
+  '<div class="lbl">Withdrawal requests</div>'+tbl(r.withdrawals,'withdrawal')+
+  '<div class="tips">Every row is a demo request on this device. Approvals are done by the admin account in the admin panel. Play money only.</div>'+
+  '<div style="height:20px"></div>'+tabbar('');
+},
 group: function(){
   return '<div class="inv"><h2>Invite<br>friends</h2><p>Earn from three levels of your team</p></div>'+
   '<div class="comm"><div class="l">All earned commissions</div><div class="v">1.1514 USDT</div>'+
@@ -429,6 +468,8 @@ function renderMarket(){
 function openSheet(){ var s=document.getElementById('sheet'); if(s) s.classList.add('on'); }
 function closeSheet(e){ var s=document.getElementById('sheet'); if(s) s.classList.remove('on'); }
 function pickType(el){ var v=document.getElementById('typeVal'); if(v) v.textContent=el.textContent; closeSheet(); }
+function pickNet(el){ var v=document.getElementById('typeVal'); if(v) v.textContent=el.textContent; closeSheet();
+  if(window.__czPaintMin) window.__czPaintMin(); }
 function feeCalc(){
   var a=parseFloat((document.getElementById('wamt')||{}).value)||0;
   var f=a*0.01;
@@ -525,6 +566,7 @@ function stopTrade(){ if(tradeTimer) clearInterval(tradeTimer); tradeTimer=null;
 window.addEventListener('hashchange', render);
 render();
 </script>
+<script src="auth.js"></script>
 <script src="games.js"></script>
 <script>/* noop */</script>
 <script>

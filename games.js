@@ -3,18 +3,59 @@
 (function(){
 'use strict';
 
-var LS='cz_demo_v2';
-function load(){
-  try{ var r=JSON.parse(localStorage.getItem(LS)); if(r&&r.bal!=null) return r; }catch(e){}
-  return {bal:1000, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}};
+var LS_G='cz_global_v3', LS_A='cz_acct_v3:';
+
+/* demo networks: play money only, no address is ever collected or shown */
+var NET={
+  'usdt-trc20':{id:'usdt-trc20', label:'USDT (TRC20)', unit:'USDT', minDeposit:30, minWithdraw:30},
+  'trx':{id:'trx', label:'TRX (TRON)', unit:'TRX', minDeposit:300, minWithdraw:300}
+};
+function netOf(label){
+  var k=Object.keys(NET), i;
+  for(i=0;i<k.length;i++){ if(NET[k[i]].label===label) return NET[k[i]]; }
+  return NET['usdt-trc20'];
 }
-var S=load();
-if(!S.users) S.users=[{id:'u1',name:'Demo Trader',uid:'0000000',bal:S.bal}];
-if(!S.deposits) S.deposits=[];
-if(!S.withdrawals) S.withdrawals=[];
-if(!S.news) S.news=[];
-if(!S.settings) S.settings={btc:true,eth:true,min:1};
-if(!S.settings.addresses) S.settings.addresses={'USDT(TRC20)':'','TRX':''};
+function blankAcct(){ return {bal:1000, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}}; }
+function sessionEmail(){
+  try{ var s=JSON.parse(localStorage.getItem('cz_session_v1')); if(s&&s.email) return s.email; }catch(e){}
+  return 'guest@coinrizon.demo';
+}
+function loadGlobal(){
+  var g=null;
+  try{ g=JSON.parse(localStorage.getItem(LS_G)); }catch(e){}
+  if(!g||!g.settings) g={settings:{btc:true,eth:true,min:1}, deposits:[], withdrawals:[], news:[]};
+  if(!g.deposits) g.deposits=[];
+  if(!g.withdrawals) g.withdrawals=[];
+  if(!g.news) g.news=[];
+  if(!g.settings) g.settings={btc:true,eth:true,min:1};
+  return g;
+}
+function acctFor(email){
+  var a=null;
+  try{ a=JSON.parse(localStorage.getItem(LS_A+email)); }catch(e){}
+  if(!a||a.bal==null) a=blankAcct();
+  if(!a.orders) a.orders={btc:[],eth:[]};
+  if(!a.orders.btc) a.orders.btc=[];
+  if(!a.orders.eth) a.orders.eth=[];
+  if(!a.draws) a.draws={btc:[],eth:[]};
+  if(!a.draws.btc) a.draws.btc=[];
+  if(!a.draws.eth) a.draws.eth=[];
+  if(!a.lastOrder) a.lastOrder={btc:null,eth:null};
+  return a;
+}
+function saveAcct(email,a){
+  try{ localStorage.setItem(LS_A+email, JSON.stringify({bal:a.bal,orders:a.orders,draws:a.draws,lastOrder:a.lastOrder})); }catch(e){}
+}
+var G=loadGlobal();
+var S=acctFor(sessionEmail());
+S.settings=G.settings; S.deposits=G.deposits; S.withdrawals=G.withdrawals; S.news=G.news;
+function creditAccount(email,delta){
+  var a=acctFor(email);
+  a.bal=Math.max(0,Math.round((a.bal+delta)*100)/100);
+  saveAcct(email,a);
+  if(email===sessionEmail()) S.bal=a.bal;
+  return a.bal;
+}
 function seedDraws(){
   ['btc','eth'].forEach(function(key){
     if(S.draws[key] && S.draws[key].length) return;
@@ -30,7 +71,11 @@ function seedDraws(){
   });
   save();
 }
-function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+function save(){
+  saveAcct(sessionEmail(),S);
+  try{ localStorage.setItem(LS_G, JSON.stringify(G)); }catch(e){}
+}
+function toast(t){ if(window.__czToast) window.__czToast(t); }
 
 var GAMES={
   btc:{key:'btc',name:'BTC 28',pair:'BTC/USDT',tag:'GAME',dec:2,price:46650.00,step:9,start:46650,
@@ -486,7 +531,7 @@ function recordView(key){
   var g=GAMES[key], draws=S.draws[key].slice(0,12), orders=S.orders[key].slice(0,8);
   var head='<div class="hd"><a href="#/'+(key==='btc'?'btc28':'eth10')+'" style="font-size:16px">‹</a>'+
     '<div class="wm" style="font-size:15px">'+g.name+' · My Order</div></div>';
-  var tabs='<div class="g-row"><b class="on" data-p="1">1Min</b><b data-p="3">3Min</b><b data-p="5">5Min</b></div>';
+  var tabs='<div class="g-lbl" style="margin-top:10px">Latest 8 orders, all periods</div>';
   var tbl='<div class="g-lbl">Historical Draw Results</div>'+
     '<table class="g-tbl"><tr><th>Issue</th><th>Price</th><th>Digits</th><th>Result</th></tr>'+
     (draws.length?draws.map(function(d){
@@ -544,7 +589,34 @@ function rulesView(key){
     '</div><div style="height:20px"></div>'+tabbar('');
 }
 
+/* a round that closed while the tab was away still settles on return */
+function settleStale(){
+  var now=Date.now(), issueNow=issueOf(now);
+  ['btc','eth'].forEach(function(key){
+    var g=GAMES[key];
+    S.orders[key].forEach(function(o){
+      if(o.status!=='pending') return;
+      var d=null;
+      S.draws[key].forEach(function(x){ if(x.issue===o.issue) d=x; });
+      if(!d){
+        if(String(o.issue)>=String(issueNow)) return;
+        var p=+(g.start+(Math.random()-0.5)*g.step*20).toFixed(g.dec);
+        var digits=(p.toFixed(g.dec).replace('.','')).split('').map(Number);
+        var last=key==='btc'?digits.slice(-3):[digits[digits.length-1]];
+        d={issue:o.issue,price:p,digits:last,num:last.reduce(function(a,b){return a+b;},0),at:now};
+        S.draws[key].unshift(d);
+      }
+      var cats=catsOf(key,d.num);
+      o.status='settled'; o.result=d.num; o.price=d.price; o.digits=d.digits;
+      if(cats[o.type]){ o.pl=o.stake*(o.odds-1); S.bal+=o.stake*o.odds; }
+      else { o.pl=-o.stake; }
+    });
+  });
+  save();
+}
+
 seedDraws();
+settleStale();
 
 /* ---------- register routes ---------- */
 views.btc28=function(){ return gameView('btc'); };
@@ -580,69 +652,70 @@ views.news=function(){
   return _news().replace('<div class="nlist">','<div class="nlist">'+extra);
 };
 
-/* admin link on the assets screen */
-var _assets=views.assets;
-views.assets=function(){
-  return _assets().replace('<div class="list">',
-    '<div class="list"><a class="r" href="#/admin"><span style="color:#9fc0ff">Admin panel</span><span class="v">demo ›</span></a>');
-};
+/* the assets screen builds its own admin row, only for an admin session */
 
-/* deposit + withdraw submit into the admin queue */
-function addrFor(type){ return (S.settings.addresses||{})[type]||''; }
-function paintAddr(){
-  var el=document.getElementById('czAddr'); if(!el) return;
-  var ty=(document.getElementById('typeVal')||{}).textContent||'';
-  var a=addrFor(ty);
-  el.innerHTML='<div style="margin:10px 12px 0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;background:#0a1a2e">'+
-    '<div style="font-size:9.5px;color:#7f9a8d">Deposit address · '+ty+'</div>'+
-    '<div style="font-size:10.5px;color:'+(a?'#dbe9ff':'#7f9a8d')+';word-break:break-all;margin-top:3px">'+
-    (a? a : 'The admin has not set an address for this network yet.')+'</div></div>';
-}
-function unitFor(ty){ return /TRX/i.test(ty||'')?'TRX':'USDT'; }
+/* deposit + withdraw: simulated requests on the play balance. No address, no transfer. */
+function newRef(){ return 'CZ-'+String(Date.now()).toString(36).slice(-4).toUpperCase()+Math.floor(Math.random()*90+10); }
 function paintMin(){
-  var tv=(document.getElementById('typeVal')||{}).textContent||'USDT(TRC20)';
-  var u=unitFor(tv);
-  var a=document.getElementById('minHint'); if(a) a.textContent='Minimum deposit: 30 '+u;
-  var b=document.getElementById('wMinHint'); if(b) b.textContent='Minimum withdrawal: 30 '+u;
+  var n=netOf((document.getElementById('typeVal')||{}).textContent||'');
+  var a=document.getElementById('minHint'); if(a) a.textContent='Minimum deposit: '+n.minDeposit+' '+n.unit;
+  var b=document.getElementById('wMinHint'); if(b) b.textContent='Minimum withdrawal: '+n.minWithdraw+' '+n.unit;
+}
+function showRef(id,n,amt,kind){
+  var el=document.getElementById('czRef'); if(!el) return;
+  el.innerHTML='<div class="comm" style="margin:14px 12px 0"><div class="l">Demo '+kind+' request</div>'+
+    '<div class="v">'+amt.toFixed(2)+' '+n.unit+'</div>'+
+    '<div class="eq">Reference '+id+' · '+n.label+' · waiting for admin approval</div></div>';
 }
 function wireDeposit(){
-  var b=document.querySelector('#app .submit'); if(!b) return;
-  var tv=document.getElementById('typeVal');
-  if(tv && tv.textContent.trim()==='Select Type'){ tv.textContent='USDT(TRC20)'; }
-  var host=document.querySelector('#app .row-sel');
-  if(host && !document.getElementById('czAddr')){
-    var d=document.createElement('div'); d.id='czAddr'; host.parentNode.insertBefore(d, host.nextSibling);
-    paintAddr();
-    var op=window.pickType;
-    if(op && !window.__czPickWrapped){ window.pickType=function(el){ op(el); paintAddr(); paintMin(); }; window.__czPickWrapped=1; }
-  }
+  var b=document.getElementById('depGo'); if(!b) return;
+  paintMin();
   b.onclick=function(){
-    var inp=document.querySelector('#app .inp input');
-    var amt=parseFloat(inp&&inp.value)||0;
-    var ty=(document.getElementById('typeVal')||{}).textContent||'USDT(TRC20)';
-    if(!(amt>0)){ window.__czToast('Enter an amount first.'); return; }
-    S.deposits.unshift({id:uid(),user:S.users[0].name,type:ty==='Select Type'?'USDT(TRC20)':ty,amount:amt,at:Date.now(),status:'pending'});
-    save(); window.__czToast('Deposit request sent to the admin queue (demo).');
+    var amt=parseFloat((document.getElementById('depAmt')||{}).value)||0;
+    var n=netOf((document.getElementById('typeVal')||{}).textContent||'');
+    if(!(amt>0)){ toast('Enter a deposit amount first.'); return; }
+    if(amt<n.minDeposit){ toast('Minimum deposit is '+n.minDeposit+' '+n.unit+' on '+n.label+'.'); return; }
+    var id=newRef();
+    G.deposits.unshift({id:id,ref:id,email:sessionEmail(),network:n.label,unit:n.unit,amount:amt,at:Date.now(),status:'pending'});
+    save(); showRef(id,n,amt,'deposit');
+    toast('Demo deposit '+id+' sent to the admin queue.');
   };
 }
 function wireWithdraw(){
-  var b=document.querySelector('#app .submit'); if(!b) return;
+  var b=document.getElementById('wGo'); if(!b) return;
+  paintMin();
   b.onclick=function(){
-    var inp=document.getElementById('wamt');
-    var amt=parseFloat(inp&&inp.value)||0;
-    var ty=(document.getElementById('typeVal')||{}).textContent||'USDT(TRC20)';
-    if(!(amt>0)){ window.__czToast('Enter an amount first.'); return; }
-    if(amt>S.bal){ window.__czToast('More than the demo balance ('+balStr()+' USDT).'); return; }
-    var addrInput=document.querySelector('#app .inp:nth-of-type(2) input')||document.querySelectorAll('#app .inp input')[1];
-    var addr=(addrInput&&addrInput.value||'').trim();
-    var pwEl=document.getElementById('wpass');
-    var pw=(pwEl&&pwEl.value||'').trim();
-    if(!pw){ window.__czToast('Enter your login password.'); return; }
-    S.withdrawals.unshift({id:uid(),user:S.users[0].name,type:ty==='Select Type'?'USDT(TRC20)':ty,amount:amt,addr:addr,at:Date.now(),status:'pending'});
-    save(); window.__czToast('Withdrawal request sent to the admin queue (demo).');
+    var amt=parseFloat((document.getElementById('wamt')||{}).value)||0;
+    var n=netOf((document.getElementById('typeVal')||{}).textContent||'');
+    var pw=(document.getElementById('wpass')||{}).value||'';
+    if(!(amt>0)){ toast('Enter a withdrawal amount first.'); return; }
+    if(amt<n.minWithdraw){ toast('Minimum withdrawal is '+n.minWithdraw+' '+n.unit+' on '+n.label+'.'); return; }
+    if(amt>S.bal){ toast('That is more than the play balance ('+balStr()+' USDT).'); return; }
+    if(!pw){ toast('Enter your login password.'); return; }
+    if(!window.CZ||!CZ.verify(sessionEmail(),pw)){ toast('Wrong password for this account.'); return; }
+    var id=newRef();
+    G.withdrawals.unshift({id:id,ref:id,email:sessionEmail(),network:n.label,unit:n.unit,amount:amt,at:Date.now(),status:'pending'});
+    save(); showRef(id,n,amt,'withdrawal');
+    toast('Demo withdrawal '+id+' sent to the admin queue.');
   };
 }
 
+/* exports used by app.html views and the admin panel */
+window.__czBal=function(){ return S.bal; };
+window.__czUid=function(){
+  var h=0,e=sessionEmail(),i;
+  for(i=0;i<e.length;i++) h=(h*31+e.charCodeAt(i))>>>0;
+  return String(h%9000000+1000000);
+};
+window.__czAcctBal=function(email){ return acctFor(email).bal; };
+window.__czCredit=creditAccount;
+window.__czRequests=function(){
+  var e=sessionEmail();
+  return {deposits:G.deposits.filter(function(r){return r.email===e;}),
+          withdrawals:G.withdrawals.filter(function(r){return r.email===e;})};
+};
+window.__czPaintMin=paintMin;
+window.__czGlobal=G;
 window.__czState=S; window.__czSave=save;
 window.__czReset=function(){ try{ localStorage.removeItem(LS); }catch(e){} location.reload(); };
 window.__czRender=function(){ if(window.render) window.render(); route(); };
@@ -655,7 +728,7 @@ function route(){
   if(h==='btc28') startView('btc');
   else if(h==='eth10') startView('eth');
   else stopView();
-  if(h.indexOf('admin')===0 && window.__czAdmin) window.__czAdmin.wire(h);
+  if(h.indexOf('admin')===0 && window.__czAdmin && window.__czAdmin.isAdmin) window.__czAdmin.wire(h);
   if(h==='deposit'){ wireDeposit(); paintMin(); }
   if(h==='withdraw'){ wireWithdraw(); paintMin(); }
 }
@@ -715,24 +788,28 @@ function reqList(list,kind){
     var act = r.status==='pending'
       ? '<button class="ad-b ok" data-ok="'+r.id+'">Approve</button><button class="ad-b no" data-no="'+r.id+'">Reject</button>'
       : '<span class="ad-pill">'+r.status+'</span>';
-    return '<div class="ad-r" style="flex-wrap:wrap"><b>'+r.user+'</b> '+r.type+'<span style="opacity:.7">'+r.amount.toFixed(2)+' USDT</span>'+
+    return '<div class="ad-r" style="flex-wrap:wrap"><b>'+r.ref+'</b> '+(r.network||'')+
+      '<span style="opacity:.7">'+r.amount.toFixed(2)+' '+(r.unit||'USDT')+'</span>'+
       '<span class="sp">'+act+'</span>'+
-      (r.addr?'<div style="width:100%;font-size:9px;color:#7f9a8d;word-break:break-all">to '+r.addr+'</div>':'')+'</div>';
+      '<div style="width:100%;font-size:9px;color:#7f9a8d;word-break:break-all">'+r.email+'</div></div>';
   }).join('');
 }
 function viewUsers(){
   var S=state();
+  var list=window.CZ?CZ.users():[];
   return header('Admin panel')+
-  '<div class="ad-c"><h4>Users</h4>'+
-    S.users.map(function(u){
-      return '<div class="ad-r"><b>'+u.name+'</b><span style="opacity:.7">UID '+u.uid+'</span>'+
-        '<span class="sp"><span class="ad-pill">'+u.bal.toFixed(2)+' USDT</span>'+
-        '<button class="ad-b" data-adj="100" data-uid="'+u.id+'">+100</button>'+
-        '<button class="ad-b" data-adj="-100" data-uid="'+u.id+'">-100</button></span></div>';
-    }).join('')+
+  '<div class="ad-c"><h4>Accounts on this device</h4>'+
+    (list.length?list.map(function(u){
+      var bal=window.__czAcctBal?window.__czAcctBal(u.email):0;
+      return '<div class="ad-r" style="flex-wrap:wrap"><b>'+u.name+'</b>'+(u.role==='admin'?' <span class="ad-pill">admin</span>':'')+
+        '<span class="sp"><span class="ad-pill">'+bal.toFixed(2)+' USDT</span>'+
+        '<button class="ad-b" data-adj="100" data-email="'+u.email+'">+100</button>'+
+        '<button class="ad-b" data-adj="-100" data-email="'+u.email+'">-100</button></span>'+
+        '<div style="width:100%;font-size:9px;color:#7f9a8d;word-break:break-all">'+u.email+'</div></div>';
+    }).join(''):'<div class="ad-empty">No accounts yet.</div>')+
   '</div>'+
   '<div class="ad-c"><h4>Platform totals</h4>'+
-    '<div class="ad-r"><span>Demo users</span><span class="sp"><b>'+S.users.length+'</b></span></div>'+
+    '<div class="ad-r"><span>Demo accounts</span><span class="sp"><b>'+list.length+'</b></span></div>'+
     '<div class="ad-r"><span>Open deposit requests</span><span class="sp"><b>'+S.deposits.filter(function(r){return r.status==='pending';}).length+'</b></span></div>'+
     '<div class="ad-r"><span>Open withdrawal requests</span><span class="sp"><b>'+S.withdrawals.filter(function(r){return r.status==='pending';}).length+'</b></span></div>'+
     '<div class="ad-r"><span>Orders settled</span><span class="sp"><b>'+(S.orders.btc.length+S.orders.eth.length)+'</b></span></div>'+
@@ -772,13 +849,6 @@ function viewGames(){
     '<div class="ad-r"><b>ETH 10</b><span style="opacity:.7">'+S.draws.eth.length+' draws stored</span>'+
       '<span class="sp"><button class="ad-b '+(S.settings.eth?'ok':'no')+'" data-toggle="eth">'+(S.settings.eth?'Running':'Paused')+'</button></span></div>'+
   '</div>'+
-  '<div class="ad-c"><h4>Deposit addresses (free text, play money)</h4>'+
-    Object.keys(S.settings.addresses).map(function(k){
-      return '<div style="margin-top:6px"><div style="font-size:9.5px;color:#7f9a8d">'+k+'</div>'+
-        '<div class="ad-in"><input data-net="'+k+'" value="'+(S.settings.addresses[k]||'').replace(/"/g,'&quot;')+'" placeholder="Paste the address text the user should see"></div></div>';
-    }).join('')+
-    '<div class="ad-in"><button class="ad-sub" id="adAddrSave">Save addresses</button></div>'+
-  '</div>'+
   '<div class="ad-c"><h4>Minimum stake (USDT)</h4>'+
     '<div class="ad-in"><input id="adMin" value="'+S.settings.min+'" inputmode="decimal"><button class="ad-sub" id="adMinSave">Save</button></div>'+
   '</div>'+
@@ -817,17 +887,20 @@ function wireAdmin(h){
       var list=/withdrawals/.test(h)?S.withdrawals:S.deposits;
       list.forEach(function(r){
         if(r.id!==id||r.status!=='pending') return;
-        if(ok){
-          if(r.amount>S.bal && list===S.withdrawals){ r.status='rejected (short balance)'; }
-          else { S.bal += (list===S.deposits? r.amount : -r.amount); r.status='approved'; }
-        } else r.status='rejected';
-        S.users[0].bal=S.bal;
+        if(!ok){ r.status='rejected'; return; }
+        if(list===S.withdrawals){
+          if(r.amount>window.__czAcctBal(r.email)){ r.status='rejected (short balance)'; }
+          else { window.__czCredit(r.email,-r.amount); r.status='approved'; }
+        }else{
+          window.__czCredit(r.email,r.amount); r.status='approved';
+        }
       });
       window.__czSave(); location.hash=h; window.__czRender(); return;
     }
     if(b.hasAttribute('data-adj')){
       var d=parseFloat(b.getAttribute('data-adj'));
-      S.bal=Math.max(0,S.bal+d); S.users[0].bal=S.bal; window.__czSave(); window.__czRender(); return;
+      window.__czCredit(b.getAttribute('data-email'),d);
+      window.__czSave(); window.__czRender(); return;
     }
     if(b.hasAttribute('data-del')){
       S.news.splice(parseInt(b.getAttribute('data-del'),10),1); window.__czSave(); window.__czRender(); return;
@@ -840,10 +913,6 @@ function wireAdmin(h){
       if(!t.trim()){ toast('Give the item a headline.'); return; }
       S.news.unshift({title:t.trim(),body:y.trim(),at:Date.now()});
       window.__czSave(); window.__czRender(); toast('Published to the News screen.'); return;
-    }
-    if(b.id==='adAddrSave'){
-      document.querySelectorAll('#app input[data-net]').forEach(function(i){ S.settings.addresses[i.getAttribute('data-net')]=i.value.trim(); });
-      window.__czSave(); toast('Deposit addresses saved.'); return;
     }
     if(b.id==='adMinSave'){
       var m=parseFloat((document.getElementById('adMin')||{}).value);
@@ -858,7 +927,18 @@ function wireAdmin(h){
 }
 
 Object.keys(window.__czAdminViews||{}).forEach(function(k){}); 
-window.__czAdmin={wire:wireAdmin, views:{admin:viewUsers, 'admin/deposits':function(){return viewReq('deposits');},
+function gateView(){
+  return '<div class="ad-h"><a href="#/assets" style="font-size:16px">‹</a><h1>Admin panel</h1><em>Admin only</em></div>'+
+  '<div class="ad-c" style="margin:14px 12px 0"><h4>Admin account required</h4>'+
+  '<div style="font-size:10.5px;color:#9fb6d4;line-height:1.7">This panel only opens for the demo admin account. '+
+  'Sign out from Assets, then log in with admin@coinrizon.demo and admin123.</div>'+
+  '<div class="ad-in"><a class="ad-sub" href="#/assets" style="text-align:center;text-decoration:none">Back to the app</a></div></div>'+
+  window.tabbar('');
+}
+var isAdmin=!!(window.CZ&&CZ.session()&&CZ.session().role==='admin');
+window.__czAdmin={isAdmin:isAdmin, wire:wireAdmin, views:{admin:viewUsers, 'admin/deposits':function(){return viewReq('deposits');},
   'admin/withdrawals':function(){return viewReq('withdrawals');}, 'admin/news':viewNews, 'admin/games':viewGames}};
-if(window.views){ Object.keys(window.__czAdmin.views).forEach(function(k){ window.views[k]=window.__czAdmin.views[k]; }); }
+if(window.views){ Object.keys(window.__czAdmin.views).forEach(function(k){
+  window.views[k]=isAdmin?window.__czAdmin.views[k]:gateView;
+}); }
 })();

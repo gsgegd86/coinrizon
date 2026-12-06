@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="icon" href="data:,">
 <title>Coinrizon</title>
 <style>
 :root{
@@ -82,6 +83,11 @@ body{padding-bottom:27px}
   border-bottom:2px solid #04211a;transform:rotate(-45deg)}
 .forgot{color:var(--green3)}
 .hint{font-size:10.5px;color:#7f9a8d;margin-top:2px}
+.err{display:none;font-size:11.5px;line-height:1.45;color:#ff9aa5;background:rgba(255,77,94,.1);
+  border:1px solid rgba(255,77,94,.32);border-radius:9px;padding:8px 11px}
+.err.on{display:block}
+.demohint{font-size:10.5px;color:#7f9a8d;text-align:center;margin-top:16px;line-height:1.6}
+.demohint b{color:#9fc0ff;font-weight:600}
 .submit{margin-top:18px}
 .bottomline{text-align:center;font-size:12.5px;color:#9db8ab;margin-top:18px}
 .bottomline a{color:var(--green3);font-weight:600}
@@ -92,6 +98,7 @@ body{padding-bottom:27px}
 <div id="app"></div>
 <div class="demobar">Play money only · no real money</div>
 
+<script src="auth.js"></script>
 <script>
 /* ---------- tiny router ---------- */
 var app = document.getElementById('app');
@@ -149,12 +156,14 @@ var views = {
       '<div class="topbar"><a class="back" href="#/">'+ICON.back+'</a><h1>Login</h1></div>'+
       '<div class="hero"><div class="art">'+heroArt()+'</div>'+
         '<h2>Welcome Back!</h2><p>Hello there, Login to continue</p></div>'+
-      '<form class="form" onsubmit="return go(\'app.html#/home\')">'+
+      '<form class="form" onsubmit="return doLogin(event)">'+
         field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email',id:'loginEmail'})+
         field({icon:'lock',label:'Password',ph:'Enter your password',type:'password',id:'loginPass',side:ICON.eye})+
+        '<div class="err" id="formErr"></div>'+
         '<div class="row"><div class="check"><i></i> Remember me</div><a class="forgot" href="#/forgot">Forgot your password</a></div>'+
         '<button class="btn primary submit" type="submit">Login</button>'+
       '</form>'+
+      '<div class="demohint">Play money demo. Admin account <b>admin@coinrizon.demo</b> / <b>admin123</b></div>'+
       '<div class="bottomline">Don\'t Have an account? <a href="#/register">Register</a></div>'+
     '</div></div>';
   },
@@ -164,13 +173,14 @@ var views = {
       '<div class="topbar"><a class="back" href="#/">'+ICON.back+'</a><h1>Sign Up</h1></div>'+
       '<div style="padding:10px 0 2px"><h2 style="color:var(--green3);font-size:17px;margin:0">Let\'s Get Started!</h2>'+
         '<p style="font-size:11px;color:var(--mut);margin:2px 0 0">Hello there, create new account</p></div>'+
-      '<form class="form" onsubmit="return go(\'app.html#/home\')">'+
-        field({icon:'tg',label:'Telegram Account',ph:'Enter your telegram account'})+
-        field({icon:'wa',label:'WhatsApp Account',ph:'Enter your whatsapp account'})+
-        field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email',side:ICON.mail})+
-        field({icon:'lock',label:'Password',ph:'Enter your password',type:'password',side:ICON.eye})+
-        field({icon:'tag',label:'Promotion',ph:'Enter your promotion'})+
+      '<form class="form" onsubmit="return doRegister(event)">'+
+        field({icon:'tg',label:'Telegram Account',ph:'Enter your telegram account',id:'regTg'})+
+        field({icon:'wa',label:'WhatsApp Account',ph:'Enter your whatsapp account',id:'regWa'})+
+        field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email',id:'regEmail',side:ICON.mail})+
+        field({icon:'lock',label:'Password',ph:'Choose a password, 6 characters or more',type:'password',id:'regPass',side:ICON.eye})+
+        field({icon:'tag',label:'Promotion',ph:'Enter your promotion',id:'regPromo'})+
         '<div class="hint">*Telegram or WhatsApp contact method (one of the two is required)</div>'+
+        '<div class="err" id="formErr"></div>'+
         '<div style="display:grid;place-items:center;padding:6px 0">'+markSVG().replace('class="mark"','class="mark" style="width:64px;height:64px;margin:0"')+'</div>'+
         '<button class="btn primary submit" type="submit">Register</button>'+
       '</form>'+
@@ -183,11 +193,14 @@ var views = {
       '<div class="topbar"><a class="back" href="#/login">'+ICON.back+'</a><h1>Forgot password</h1></div>'+
       '<div class="hero" style="padding-top:26px"><h2 style="font-size:21px">Reset your password</h2>'+
         '<p>Enter your email and choose a new password</p></div>'+
-      '<form class="form" onsubmit="return go(\'#/login\')">'+
-        field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email'})+
-        field({icon:'lock',label:'New Password',ph:'Enter a new password',type:'password',side:ICON.eye})+
+      '<form class="form" onsubmit="return doForgot(event)">'+
+        field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email',id:'fgEmail'})+
+        field({icon:'lock',label:'New Password',ph:'Enter a new password',type:'password',id:'fgPass',side:ICON.eye})+
+        '<div class="err" id="formErr"></div>'+
         '<button class="btn primary submit" type="submit">Reset password</button>'+
-      '</form></div></div>';
+      '</form>'+
+      '<div class="demohint">Play money demo with no email service. A reset sets the password on this device only.</div>'+
+      '</div></div>';
   },
 
   app: function(){
@@ -200,9 +213,48 @@ var views = {
 
 function go(hash){ location.hash = hash; return false; }
 
+/* ---------- accounts (play money demo, stored in this browser) ---------- */
+function val(id){ var el=document.getElementById(id); return el?el.value:''; }
+function showErr(msg){
+  var e=document.getElementById('formErr'); if(!e) return;
+  if(!msg){ e.textContent=''; e.classList.remove('on'); return; }
+  e.textContent=msg; e.classList.add('on');
+}
+function doLogin(ev){
+  if(ev) ev.preventDefault();
+  var r=window.CZ.login(val('loginEmail'),val('loginPass'));
+  if(!r.ok){ showErr(r.error); return false; }
+  location.href='app.html#/home';
+  return false;
+}
+function doRegister(ev){
+  if(ev) ev.preventDefault();
+  var r=window.CZ.register({telegram:val('regTg'),whatsapp:val('regWa'),email:val('regEmail'),
+    password:val('regPass'),promo:val('regPromo')});
+  if(!r.ok){ showErr(r.error); return false; }
+  location.href='app.html#/home';
+  return false;
+}
+function doForgot(ev){
+  if(ev) ev.preventDefault();
+  var email=val('fgEmail').trim().toLowerCase(), pass=val('fgPass');
+  if(!email){ showErr('Enter the email of the account.'); return false; }
+  if(!pass||pass.length<6){ showErr('Use at least 6 characters for the new password.'); return false; }
+  if(!window.CZ.user(email)){ showErr('No account with that email on this device.'); return false; }
+  window.CZ.resetPassword(email,pass);
+  showErr('');
+  location.hash='#/login';
+  setTimeout(function(){ var e=document.getElementById('loginEmail'); if(e) e.value=email; },30);
+  return false;
+}
+
 function render(){
   var h = (location.hash || '#/').replace('#','');
   var name = h === '/' ? 'landing' : h.replace(/^\//,'').split('?')[0];
+  if(window.CZ && window.CZ.session() && (name==='login'||name==='register')){
+    location.replace('app.html#/home');
+    return;
+  }
   app.innerHTML = (views[name] || views.landing)();
   window.scrollTo(0,0);
 }
