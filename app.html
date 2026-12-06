@@ -289,10 +289,12 @@ deposit: function(){
   '<div class="lbl">Deposit Amount</div>'+
   '<div class="inp"><input placeholder="Please enter the deposit amount" inputmode="decimal"></div>'+
   '<div class="hint" id="minHint">Minimum deposit: 30 USDT</div>'+
+  '<div class="lbl">Transaction reference</div>'+
+  '<div class="inp"><input id="czTx" placeholder="Paste the transaction text or reference"></div>'+
   '<button class="submit">Submit</button>'+
   '<div class="tips">Pick a network, enter an amount and submit. The request appears in the admin queue for approval.</div>'+
   '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
-    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="closeSheet()">Cancel</b></div></div>'+
+    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="pickType(this)">Vodafone Cash</b><b onclick="closeSheet()">Cancel</b></div></div>'+
   tabbar('');
 },
 
@@ -312,7 +314,7 @@ withdraw: function(){
   '<div class="inp"><input id="wpass" type="password" placeholder="Enter your login password"></div>'+
   '<button class="submit">Submit</button>'+
   '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
-    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="closeSheet()">Cancel</b></div></div>'+
+    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="pickType(this)">Vodafone Cash</b><b onclick="closeSheet()">Cancel</b></div></div>'+
   tabbar('');
 },
 
