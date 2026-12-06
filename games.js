@@ -186,7 +186,7 @@ function injectStyle(){
   '.g-ord .r{display:flex;justify-content:space-between;padding:2px 0}',
   '.g-ord .r b{color:#e9f4ee;font-weight:600}',
   '.g-win{color:#22c55e}.g-lose{color:#ff6b7a}',
-  '.g-tbl{width:100%;border-collapse:collapse;margin:8px 12px 0;font-size:10px}',
+  '.g-tbl{width:calc(100% - 24px);border-collapse:collapse;margin:8px 12px 0;font-size:10px}',
   '.g-tbl th{color:#7f9a8d;font-weight:500;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}',
   '.g-tbl td{padding:5px 4px;border-bottom:1px solid rgba(47,107,255,.08);color:#dff3e8}',
   '.g-rules{margin:12px 14px 0;font-size:11px;color:#c8d8ee;line-height:1.6}',
@@ -557,8 +557,8 @@ views.ethRules=function(){ return rulesView('eth'); };
 /* tab bar middle button opens the BTC game everywhere */
 var _tb=tabbar;
 window.tabbar=function(a){
-  return '<div style="position:fixed;left:0;right:0;bottom:90px;z-index:45;background:#050a07;text-align:center;font-size:9px;color:#6b7a86;letter-spacing:.4px;padding:6px 12px">Play money only · no real money</div>'+
-    _tb(a).replace('href="#/trade"','href="#/btc28"');
+  return _tb(a).replace('href="#/trade"','href="#/btc28"')
+    .replace(/<\/div><\/div>$/, '</div><div class="foot">Play money only · no real money</div></div>');
 };
 
 /* home + tab bar point at the games */
@@ -641,6 +641,7 @@ window.__czReset=function(){ try{ localStorage.removeItem(LS); }catch(e){} locat
 window.__czRender=function(){ if(window.render) window.render(); route(); };
 
 function route(){
+  injectStyle();
   var h=(location.hash||'#/home').replace('#','').replace('/','');
   if((h==='btc28'||h==='eth10') && !document.getElementById('gClock') && window.render){ window.render(); }
   if(h.indexOf('admin')===0 && !document.querySelector('.ad-h') && window.render){ window.render(); }
