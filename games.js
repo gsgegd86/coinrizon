@@ -179,7 +179,6 @@ function injectStyle(){
   '.g-tt{display:flex;gap:16px;margin:13px 14px 0;font-size:12px;color:#a9c4b6}',
   '.g-tt b{color:#fff;font-weight:600;border-bottom:2px solid var(--green);padding-bottom:4px}',
   '.g-go{display:block;width:calc(100% - 24px);margin:10px 12px 0;text-align:center;background:var(--green);color:#fff;font-size:13px;font-weight:700;border:0;border-radius:9px;padding:11px}',
-  '.g-note{margin:8px 12px 0;font-size:9.5px;color:#ffd76a;background:rgba(255,196,0,.09);border:1px solid rgba(255,196,0,.2);border-radius:6px;padding:6px 8px}',
   '.g-ord{margin:9px 12px 0;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:9px 10px;font-size:10px;color:#a9c4b6}',
   '.g-ord .t{display:flex;align-items:center;gap:6px;font-size:11px;color:#fff;margin-bottom:6px}',
   '.g-ord .t em{font-style:normal;font-size:9px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:#8fb0ff}',
@@ -281,7 +280,6 @@ function gameView(key){
     '<span class="chip" data-amt="min">min</span><span class="chip" data-amt="2.5">X2.5</span>'+
     '<span class="chip" data-amt="3">X3</span><span class="chip" data-amt="all">All</span></div>';
   var tt='<div class="g-tt"><b>Trade</b><a href="#/'+(key==='btc'?'btcRec':'ethRec')+'">My Order</a></div>';
-  var note='<div class="g-note">Play money only · simulated price feed. No real money moves anywhere in this build.</div>';
   return head+panels+mid+bar+row+sel+qty+
     '<div id="gMsg" style="margin:8px 12px 0;font-size:10px;color:#9fc0ff;min-height:14px"></div>'+
     '<button class="g-go" id="gGo">Trade</button>'+tt+note+
@@ -394,12 +392,12 @@ function setAmount(v){
 }
 function placeOrder(key){
   var g=GAMES[key];
-  if(!V.sel){ msg('Pick a bet type first.','#ffd76a'); return; }
+  if(!V.sel){ msg('Pick a bet type first.','#9fc0ff'); return; }
   var inp=document.getElementById('gAmt');
   var amt=V.amount!=null?V.amount:(parseFloat(inp&&inp.value)||0);
-  if(!(amt>0)){ msg('Enter a quantity.','#ffd76a'); return; }
-  if(amt<(S.settings.min||1)){ msg('Minimum stake is '+(S.settings.min||1).toFixed(2)+' USDT.','#ffd76a'); return; }
-  if(S.settings[key]===false){ msg('This game is paused by the admin.','#ffd76a'); return; }
+  if(!(amt>0)){ msg('Enter a quantity.','#9fc0ff'); return; }
+  if(amt<(S.settings.min||1)){ msg('Minimum stake is '+(S.settings.min||1).toFixed(2)+' USDT.','#9fc0ff'); return; }
+  if(S.settings[key]===false){ msg('This game is paused by the admin.','#9fc0ff'); return; }
   if(amt>S.bal){ msg('Not enough demo balance.','#ff6b7a'); return; }
   var t=null; g.types.forEach(function(x){ if(x.k===V.sel) t=x; });
   if(!t) return;
@@ -413,7 +411,7 @@ function placeOrder(key){
 }
 function followOrder(key){
   var l=S.lastOrder[key];
-  if(!l){ msg('No previous order to follow.','#ffd76a'); return; }
+  if(!l){ msg('No previous order to follow.','#9fc0ff'); return; }
   V.period=l.period; V.sel=l.type; setAmount(l.stake);
   var pill=document.querySelector('.g-row b[data-p="'+l.period+'"]'); if(pill) pill.click();
   selectType(key,l.type);
@@ -542,7 +540,7 @@ function rulesView(key){
   return '<div class="hd"><a href="#/'+(key==='btc'?'btc28':'eth10')+'" style="font-size:16px">‹</a>'+
     '<div class="wm" style="font-size:15px">'+GAMES[key].name+' Rule</div></div>'+
     '<div class="g-rules">'+body+
-    '<div class="g-note" style="margin:14px 0 0">Prices here are simulated, not the live Binance feed, and every balance is play money.</div>'+
+    '<div style="margin:14px 0 0;font-size:9.5px;color:#6b7a86;line-height:1.6">Prices here are simulated, not the live Binance feed.</div>'+
     '</div><div style="height:20px"></div>'+tabbar('');
 }
 
@@ -559,7 +557,7 @@ views.ethRules=function(){ return rulesView('eth'); };
 /* tab bar middle button opens the BTC game everywhere */
 var _tb=tabbar;
 window.tabbar=function(a){
-  return '<div style="text-align:center;font-size:9px;color:#3f5a4e;letter-spacing:.4px;padding:14px 0 6px">Demo build · play money only · no real money</div>'+
+  return '<div style="position:fixed;left:0;right:0;bottom:90px;z-index:45;background:#050a07;text-align:center;font-size:9px;color:#6b7a86;letter-spacing:.4px;padding:6px 12px">Play money only · no real money</div>'+
     _tb(a).replace('href="#/trade"','href="#/btc28"');
 };
 
@@ -630,6 +628,9 @@ function wireWithdraw(){
     if(amt>S.bal){ window.__czToast('More than the demo balance ('+balStr()+' USDT).'); return; }
     var addrInput=document.querySelector('#app .inp:nth-of-type(2) input')||document.querySelectorAll('#app .inp input')[1];
     var addr=(addrInput&&addrInput.value||'').trim();
+    var pwEl=document.getElementById('wpass');
+    var pw=(pwEl&&pwEl.value||'').trim();
+    if(!pw){ window.__czToast('Enter your login password.'); return; }
     S.withdrawals.unshift({id:uid(),user:S.users[0].name,type:ty==='Select Type'?'USDT(TRC20)':ty,amount:amt,addr:addr,at:Date.now(),status:'pending'});
     save(); window.__czToast('Withdrawal request sent to the admin queue (demo).');
   };
@@ -662,7 +663,10 @@ function state(){ return window.__czState; }
 
 var ADM_CSS=[
 '.ad-h{display:flex;align-items:center;gap:8px;padding:12px 14px 6px}',
-'.ad-h h1{font-size:16px;margin:0}.ad-h em{font-style:normal;font-size:9px;color:#ffd76a;border:1px solid rgba(255,196,0,.3);border-radius:4px;padding:1px 5px}',
+'.ad-h h1{font-size:16px;margin:0}.ad-h em{font-style:normal;font-size:9px;color:#8fb0ff;border:1px solid rgba(47,107,255,.35);border-radius:4px;padding:1px 5px}',
+'.ad-demo{margin:10px 12px 0;border:1px dashed rgba(91,147,255,.5);border-radius:10px;background:rgba(47,107,255,.09);padding:12px 10px 10px;text-align:center}',
+'.ad-demo b{display:block;font-size:34px;font-weight:800;letter-spacing:12px;line-height:1;color:#5b93ff;padding-inline-start:12px}',
+'.ad-demo span{display:block;margin-top:7px;font-size:9px;letter-spacing:1.6px;color:#8fb0ff;text-transform:uppercase}',
 '.ad-tabs{display:flex;gap:6px;overflow:auto;margin:8px 12px 0;font-size:10.5px}',
 '.ad-tabs a{border:1px solid var(--line);border-radius:6px;padding:5px 9px;color:#a9c4b6;white-space:nowrap}',
 '.ad-tabs a.on{background:#0a2340;border-color:var(--green);color:#fff}',
@@ -687,7 +691,8 @@ function inject(){
 }
 
 function header(title){
-  return '<div class="ad-h"><a href="#/home" style="font-size:16px">‹</a><h1>'+title+'</h1><em>DEMO ADMIN</em></div>'+
+  return '<div class="ad-h"><a href="#/home" style="font-size:16px">‹</a><h1>'+title+'</h1><em>Admin</em></div>'+
+  '<div class="ad-demo"><b>DEMO</b><span>Internal test panel</span></div>'+
   '<div class="ad-tabs">'+
     '<a href="#/admin" class="'+(!/admin\//.test(location.hash)?'on':'')+'">Users</a>'+
     '<a href="#/admin/deposits" class="'+(/deposits/.test(location.hash)?'on':'')+'">Deposits</a>'+
