@@ -898,7 +898,7 @@ function wireAdmin(h){
           window.__czCredit(r.email,r.amount); r.status='approved';
         }
       });
-      window.__czSave(); location.hash=h; window.__czRender(); return;
+      window.__czSave(); location.hash='#/'+h; window.__czRender(); return;
     }
     if(b.hasAttribute('data-adj')){
       var d=parseFloat(b.getAttribute('data-adj'));
