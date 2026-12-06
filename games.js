@@ -6,7 +6,7 @@
 var LS='cz_demo_v2';
 function load(){
   try{ var r=JSON.parse(localStorage.getItem(LS)); if(r&&r.bal!=null) return r; }catch(e){}
-  return {bal:1000, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}};
+  return {bal:0, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}};
 }
 var S=load();
 if(!S.users) S.users=[{id:'u1',name:'Demo Trader',uid:'0000000',bal:S.bal}];
