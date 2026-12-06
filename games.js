@@ -598,6 +598,13 @@ function paintAddr(){
     '<div style="font-size:10.5px;color:'+(a?'#dbe9ff':'#7f9a8d')+';word-break:break-all;margin-top:3px">'+
     (a? a : 'The admin has not set an address for this network yet.')+'</div></div>';
 }
+function unitFor(ty){ return /TRX/i.test(ty||'')?'TRX':'USDT'; }
+function paintMin(){
+  var tv=(document.getElementById('typeVal')||{}).textContent||'USDT(TRC20)';
+  var u=unitFor(tv);
+  var a=document.getElementById('minHint'); if(a) a.textContent='Minimum deposit: 30 '+u;
+  var b=document.getElementById('wMinHint'); if(b) b.textContent='Minimum withdrawal: 30 '+u;
+}
 function wireDeposit(){
   var b=document.querySelector('#app .submit'); if(!b) return;
   var tv=document.getElementById('typeVal');
@@ -607,7 +614,7 @@ function wireDeposit(){
     var d=document.createElement('div'); d.id='czAddr'; host.parentNode.insertBefore(d, host.nextSibling);
     paintAddr();
     var op=window.pickType;
-    if(op && !window.__czPickWrapped){ window.pickType=function(el){ op(el); paintAddr(); }; window.__czPickWrapped=1; }
+    if(op && !window.__czPickWrapped){ window.pickType=function(el){ op(el); paintAddr(); paintMin(); }; window.__czPickWrapped=1; }
   }
   b.onclick=function(){
     var inp=document.querySelector('#app .inp input');
@@ -649,8 +656,8 @@ function route(){
   else if(h==='eth10') startView('eth');
   else stopView();
   if(h.indexOf('admin')===0 && window.__czAdmin) window.__czAdmin.wire(h);
-  if(h==='deposit') wireDeposit();
-  if(h==='withdraw') wireWithdraw();
+  if(h==='deposit'){ wireDeposit(); paintMin(); }
+  if(h==='withdraw'){ wireWithdraw(); paintMin(); }
 }
 window.addEventListener('hashchange', route);
 if(window.render) window.render();
