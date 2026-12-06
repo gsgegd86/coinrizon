@@ -16,7 +16,7 @@ html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font)
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 .demo{color:#6b7a86;font-size:9.5px;text-align:center;padding:6px 12px 2px;letter-spacing:.3px;background:none;border:0}
-.shell{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:120px;position:relative;display:flex;flex-direction:column}
+.shell{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:124px;position:relative;display:flex;flex-direction:column}
 
 /* header */
 .hd{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;position:sticky;top:0;z-index:20;
@@ -49,7 +49,7 @@ button{font-family:inherit;cursor:pointer}
   gap:8px;padding:7px 10px;overflow:hidden}
 .marq b{font-size:9.5px;color:var(--green3);white-space:nowrap}
 .marq .mv{overflow:hidden;flex:1;white-space:nowrap}
-.marq .mv span{display:inline-block;font-size:10px;color:#a9c4b6;animation:mv 18s linear infinite}
+.marq .mv span{display:block;font-size:10px;color:#a9c4b6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes mv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .marq .eq{margin-inline-start:auto;color:var(--green3);font-size:13px}
 
@@ -173,6 +173,7 @@ button{font-family:inherit;cursor:pointer}
 /* tabbar */
 .tb{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#04211a;border-top:1px solid var(--line)}
 .tb .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:62px;position:relative}
+.tb .foot{text-align:center;font-size:9px;color:#6b7a86;letter-spacing:.4px;padding:6px 12px 7px;border-top:0}
 .tb a{display:grid;place-items:center;height:62px}
 .tb svg{width:22px;height:22px;stroke:#5f8474;fill:none;stroke-width:1.8}
 .tb a.on svg{stroke:var(--green3)}
@@ -239,7 +240,7 @@ home: function(){
     '<div class="slide s2"><h3>Newcomer Gala</h3><p>Join the newcomer campaign and win an iPhone Duo.</p><div class="cta">Easy to claim</div><div class="dots">2/4</div></div>'+
     '<div class="slide s3"><h3>Daily Rebates up to 30%</h3><p>Three first-deposit programmes, live this month.</p><div class="cta">Learn more</div><div class="dots">3/4</div></div>'+
   '</div>'+
-  '<div class="marq"><b><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:#5b93ff;stroke-width:1.8"><path d="M4 10v4h3l4 3V7L7 10H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg></b><div class="mv"><span>Agent incentives: extra 0.33% daily on Level 1 volume &nbsp;·&nbsp; Agent incentives: extra 0.33% daily on Level 1 volume &nbsp;·&nbsp;</span></div><span class="eq">≡</span></div>'+
+  '<div class="marq"><b><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:#5b93ff;stroke-width:1.8"><path d="M4 10v4h3l4 3V7L7 10H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg></b><div class="mv"><span>Agent incentives: 0.33% daily on Level 1 volume</span></div><span class="eq">≡</span></div>'+
   '<div class="qa">'+
     '<a href="#/trade"><div class="ic">'+I.calc+'</div><span>Calculator</span></a>'+
     '<a href="#/group"><div class="ic">'+I.invite+'</div><span>Invite</span></a>'+
