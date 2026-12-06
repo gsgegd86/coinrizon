@@ -14,7 +14,8 @@ if(!S.deposits) S.deposits=[];
 if(!S.withdrawals) S.withdrawals=[];
 if(!S.news) S.news=[];
 if(!S.settings) S.settings={btc:true,eth:true,min:1};
-if(!S.settings.addresses) S.settings.addresses={'USDT(TRC20)':'','TRX':''};
+if(!S.settings.addresses) S.settings.addresses={'USDT(TRC20)':'','TRX':'','Vodafone Cash':''};
+if(!S.settings.mins) S.settings.mins={'USDT(TRC20)':30,'TRX':30,'Vodafone Cash':100};
 function seedDraws(){
   ['btc','eth'].forEach(function(key){
     if(S.draws[key] && S.draws[key].length) return;
@@ -583,8 +584,12 @@ views.news=function(){
 /* admin link on the assets screen */
 var _assets=views.assets;
 views.assets=function(){
-  return _assets().replace('<div class="list">',
-    '<div class="list"><a class="r" href="#/admin"><span style="color:#9fc0ff">Admin panel</span><span class="v">demo ›</span></a>');
+  var bal=(S.bal||0), egp=(bal*58.74);
+  return _assets()
+    .replace('<div class="big">0</div><div class="eq">≈ 0.00</div>',
+      '<div class="big">'+bal.toFixed(2)+'</div><div class="eq">≈ '+egp.toFixed(2)+'</div>')
+    .replace('<div class="list">',
+      '<div class="list"><a class="r" href="#/admin"><span style="color:#9fc0ff">Admin panel</span><span class="v">demo ›</span></a>');
 };
 
 /* deposit + withdraw submit into the admin queue */
@@ -599,11 +604,12 @@ function paintAddr(){
     (a? a : 'The admin has not set an address for this network yet.')+'</div></div>';
 }
 function unitFor(ty){ return /TRX/i.test(ty||'')?'TRX':'USDT'; }
+function minFor(ty){ var m=(S.settings.mins||{})[ty]; return m==null?30:m; }
 function paintMin(){
   var tv=(document.getElementById('typeVal')||{}).textContent||'USDT(TRC20)';
   var u=unitFor(tv);
-  var a=document.getElementById('minHint'); if(a) a.textContent='Minimum deposit: 30 '+u;
-  var b=document.getElementById('wMinHint'); if(b) b.textContent='Minimum withdrawal: 30 '+u;
+  var a=document.getElementById('minHint'); if(a) a.textContent='Minimum deposit: '+minFor(tv)+' '+u;
+  var b=document.getElementById('wMinHint'); if(b) b.textContent='Minimum withdrawal: '+minFor(tv)+' '+u;
 }
 function wireDeposit(){
   var b=document.querySelector('#app .submit'); if(!b) return;
@@ -620,8 +626,14 @@ function wireDeposit(){
     var inp=document.querySelector('#app .inp input');
     var amt=parseFloat(inp&&inp.value)||0;
     var ty=(document.getElementById('typeVal')||{}).textContent||'USDT(TRC20)';
+    if(ty==='Select Type') ty='USDT(TRC20)';
     if(!(amt>0)){ window.__czToast('Enter an amount first.'); return; }
-    S.deposits.unshift({id:uid(),user:S.users[0].name,type:ty==='Select Type'?'USDT(TRC20)':ty,amount:amt,at:Date.now(),status:'pending'});
+    var mn=minFor(ty);
+    if(amt<mn){ window.__czToast('Minimum deposit for '+ty+' is '+mn+' '+unitFor(ty)+'.'); return; }
+    var txEl=document.getElementById('czTx');
+    var tx=(txEl&&txEl.value||'').trim();
+    if(!tx){ window.__czToast('Add the transaction text or reference.'); return; }
+    S.deposits.unshift({id:uid(),user:S.users[0].name,type:ty,amount:amt,tx:tx,at:Date.now(),status:'pending'});
     save(); window.__czToast('Deposit request sent to the admin queue (demo).');
   };
 }
@@ -717,6 +729,7 @@ function reqList(list,kind){
       : '<span class="ad-pill">'+r.status+'</span>';
     return '<div class="ad-r" style="flex-wrap:wrap"><b>'+r.user+'</b> '+r.type+'<span style="opacity:.7">'+r.amount.toFixed(2)+' USDT</span>'+
       '<span class="sp">'+act+'</span>'+
+      (r.tx?'<div style="width:100%;font-size:9px;color:#7f9a8d;word-break:break-all">tx: '+r.tx+'</div>':'')+
       (r.addr?'<div style="width:100%;font-size:9px;color:#7f9a8d;word-break:break-all">to '+r.addr+'</div>':'')+'</div>';
   }).join('');
 }
@@ -772,12 +785,13 @@ function viewGames(){
     '<div class="ad-r"><b>ETH 10</b><span style="opacity:.7">'+S.draws.eth.length+' draws stored</span>'+
       '<span class="sp"><button class="ad-b '+(S.settings.eth?'ok':'no')+'" data-toggle="eth">'+(S.settings.eth?'Running':'Paused')+'</button></span></div>'+
   '</div>'+
-  '<div class="ad-c"><h4>Deposit addresses (free text, play money)</h4>'+
+  '<div class="ad-c"><h4>Deposit networks: address and minimum</h4>'+
     Object.keys(S.settings.addresses).map(function(k){
-      return '<div style="margin-top:6px"><div style="font-size:9.5px;color:#7f9a8d">'+k+'</div>'+
-        '<div class="ad-in"><input data-net="'+k+'" value="'+(S.settings.addresses[k]||'').replace(/"/g,'&quot;')+'" placeholder="Paste the address text the user should see"></div></div>';
+      return '<div style="margin-top:8px"><div style="font-size:9.5px;color:#7f9a8d">'+k+'</div>'+
+        '<div class="ad-in"><input data-net="'+k+'" value="'+(S.settings.addresses[k]||'').replace(/"/g,'&quot;')+'" placeholder="Address or number the user should see"></div>'+
+        '<div class="ad-in"><input data-minnet="'+k+'" value="'+(S.settings.mins[k]==null?30:S.settings.mins[k])+'" inputmode="decimal" placeholder="Minimum"><button class="ad-sub" data-minsave="'+k+'">Save</button></div></div>';
     }).join('')+
-    '<div class="ad-in"><button class="ad-sub" id="adAddrSave">Save addresses</button></div>'+
+    '<div class="ad-in"><button class="ad-sub" id="adAddrSave">Save all</button></div>'+
   '</div>'+
   '<div class="ad-c"><h4>Minimum stake (USDT)</h4>'+
     '<div class="ad-in"><input id="adMin" value="'+S.settings.min+'" inputmode="decimal"><button class="ad-sub" id="adMinSave">Save</button></div>'+
@@ -844,6 +858,13 @@ function wireAdmin(h){
     if(b.id==='adAddrSave'){
       document.querySelectorAll('#app input[data-net]').forEach(function(i){ S.settings.addresses[i.getAttribute('data-net')]=i.value.trim(); });
       window.__czSave(); toast('Deposit addresses saved.'); return;
+    }
+    if(b.hasAttribute('data-minsave')){
+      var net=b.getAttribute('data-minsave');
+      var inp=document.querySelector('#app input[data-minnet="'+net+'"]');
+      var v=parseFloat(inp&&inp.value);
+      if(v>0){ S.settings.mins[net]=v; window.__czSave(); window.__czRender(); toast('Minimum deposit for '+net+' set to '+v+'.'); }
+      return;
     }
     if(b.id==='adMinSave'){
       var m=parseFloat((document.getElementById('adMin')||{}).value);
