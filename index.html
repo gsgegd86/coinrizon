@@ -84,6 +84,7 @@ a{color:inherit;text-decoration:none}
 </head>
 <body>
 <div id="app"></div>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:5;text-align:center;font-size:9px;color:#6b7a86;letter-spacing:.4px;padding:6px 12px 8px;background:#050a07">Play money only · no real money</div>
 
 <script>
 /* ---------- tiny router ---------- */
@@ -161,7 +162,6 @@ var views = {
         field({icon:'tg',label:'Telegram Account',ph:'Enter your telegram account'})+
         field({icon:'wa',label:'WhatsApp Account',ph:'Enter your whatsapp account'})+
         field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email',side:ICON.mail})+
-        field({icon:'shield',label:'Email Code',ph:'Enter your email code'})+
         field({icon:'lock',label:'Password',ph:'Enter your password',type:'password',side:ICON.eye})+
         field({icon:'tag',label:'Promotion',ph:'Enter your promotion'})+
         '<div class="hint">*Telegram or WhatsApp contact method (one of the two is required)</div>'+
@@ -176,10 +176,11 @@ var views = {
     return '<div class="screen auth"><div class="wrap">'+
       '<div class="topbar"><a class="back" href="#/login">'+ICON.back+'</a><h1>Forgot password</h1></div>'+
       '<div class="hero" style="padding-top:26px"><h2 style="font-size:21px">Reset your password</h2>'+
-        '<p>Enter your email and we will send a verification code</p></div>'+
+        '<p>Enter your email and choose a new password</p></div>'+
       '<form class="form" onsubmit="return go(\'#/login\')">'+
         field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email'})+
-        '<button class="btn primary submit" type="submit">Send code</button>'+
+        field({icon:'lock',label:'New Password',ph:'Enter a new password',type:'password',side:ICON.eye})+
+        '<button class="btn primary submit" type="submit">Reset password</button>'+
       '</form></div></div>';
   },
 
