@@ -120,9 +120,10 @@ button{font-family:inherit;cursor:pointer}
   border-radius:8px;padding:12px;margin:10px 12px 0;font-size:12.5px}
 .row-sel .val{color:var(--mut)}
 .lbl{margin:16px 12px 6px;font-size:13.5px;font-weight:700}
-.inp{margin:0 12px;background:#dfe5e3;border-radius:8px;padding:11px 12px;color:#25322d}
-.inp input{width:100%;border:0;background:none;outline:none;font-size:12.5px;color:#25322d;font-family:inherit}
-.inp input::placeholder{color:#8b9a94}
+.inp{margin:0 12px;background:#0a2340;border:1px solid var(--line);border-radius:8px;padding:11px 12px;color:var(--txt);transition:border-color .15s}
+.inp:focus-within{border-color:var(--green)}
+.inp input{width:100%;border:0;background:none;outline:none;font-size:12.5px;color:var(--txt);font-family:inherit}
+.inp input::placeholder{color:#6b7a86}
 .hint{margin:7px 12px 0;font-size:10.5px;color:#a9c4b6}
 .submit{display:block;width:calc(100% - 24px);margin:16px 12px 0;border:0;border-radius:8px;padding:13px;
   background:linear-gradient(180deg,#4d8bff,#1e4fd8);color:#04150d;font-weight:700;font-size:14px}
@@ -287,7 +288,7 @@ deposit: function(){
   '<div class="row-sel" onclick="openSheet()"><span>Type</span><span class="val" id="typeVal">Select Type</span></div>'+
   '<div class="lbl">Deposit Amount</div>'+
   '<div class="inp"><input placeholder="Please enter the deposit amount" inputmode="decimal"></div>'+
-  '<div class="hint">Minimum Deposit:30 TRX</div>'+
+  '<div class="hint" id="minHint">Minimum deposit: 30 USDT</div>'+
   '<button class="submit">Submit</button>'+
   '<div class="tips">Pick a network, enter an amount and submit. The request appears in the admin queue for approval.</div>'+
   '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
@@ -302,7 +303,7 @@ withdraw: function(){
   '<div style="text-align:center;margin-top:12px;color:var(--green3);font-size:13px;font-weight:600">0 USDT</div>'+
   '<div class="lbl">Withdrawal Amount</div>'+
   '<div class="inp"><input id="wamt" placeholder="Please enter the withdrawal amount" inputmode="decimal" oninput="feeCalc()"></div>'+
-  '<div class="hint">Minimum withdrawal:30 TRX</div>'+
+  '<div class="hint" id="wMinHint">Minimum withdrawal: 30 USDT</div>'+
   '<div style="margin:12px 12px 0;font-size:11.5px;color:#a9c4b6">Transaction Fee: <span id="fee" style="float:right">0.00 USDT</span></div>'+
   '<div style="margin:6px 12px 0;font-size:11.5px;color:#a9c4b6">Credited amount: <span id="cred" style="float:right">0.00 USDT</span></div>'+
   '<div class="lbl">Receiving Address</div>'+
