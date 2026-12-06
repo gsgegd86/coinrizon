@@ -6,7 +6,7 @@
 var LS='cz_demo_v2';
 function load(){
   try{ var r=JSON.parse(localStorage.getItem(LS)); if(r&&r.bal!=null) return r; }catch(e){}
-  return {bal:0, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}};
+  return {bal:1000, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}};
 }
 var S=load();
 if(!S.users) S.users=[{id:'u1',name:'Demo Trader',uid:'0000000',bal:S.bal}];
@@ -282,7 +282,7 @@ function gameView(key){
   var tt='<div class="g-tt"><b>Trade</b><a href="#/'+(key==='btc'?'btcRec':'ethRec')+'">My Order</a></div>';
   return head+panels+mid+bar+row+sel+qty+
     '<div id="gMsg" style="margin:8px 12px 0;font-size:10px;color:#9fc0ff;min-height:14px"></div>'+
-    '<button class="g-go" id="gGo">Trade</button>'+tt+note+
+    '<button class="g-go" id="gGo">Trade</button>'+tt+
     '<div id="gOrders"></div>'+
     '<div style="height:14px"></div>'+tabbar('');
 }
