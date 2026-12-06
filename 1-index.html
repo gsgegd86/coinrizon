@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Coinrizon</title>
+<style>
+:root{
+  --bg:#040a07; --bg2:#071310; --field:#062019; --field2:#07251d;
+  --green:#2f6bff; --green2:#0aa85f; --green3:#5b93ff;
+  --txt:#e9f4ee; --mut:#7f9a8d; --line:rgba(47,107,255,.14);
+  --font:"Noto Sans Arabic","Noto Sans","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--font);font-size:15px;line-height:1.5;
+  overflow-x:hidden}
+button{font-family:inherit}
+a{color:inherit;text-decoration:none}
+.screen{min-height:100vh;display:flex;flex-direction:column;position:relative}
+.wrap{width:100%;max-width:440px;margin:0 auto;padding:0 20px}
+
+/* ---------- landing ---------- */
+.land{background:
+  radial-gradient(600px 500px at 20% 0%,rgba(47,107,255,.16),transparent 65%),
+  radial-gradient(500px 420px at 90% 90%,rgba(20,90,190,.18),transparent 65%),
+  linear-gradient(160deg,#04100c,#020806 60%,#050d0a);}
+.land .deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:.5}
+.land .deco i{position:absolute;border-radius:14px;background:linear-gradient(145deg,rgba(255,255,255,.07),rgba(255,255,255,.01));
+  border:1px solid rgba(255,255,255,.06);transform:rotate(18deg)}
+.land .deco i:nth-child(1){width:120px;height:120px;left:-30px;top:120px}
+.land .deco i:nth-child(2){width:70px;height:70px;right:10px;top:40px;transform:rotate(-12deg)}
+.land .deco i:nth-child(3){width:160px;height:160px;right:-50px;bottom:90px;transform:rotate(32deg)}
+.land .deco i:nth-child(4){width:90px;height:90px;left:20px;bottom:180px;transform:rotate(-24deg)}
+.land .card{position:relative;z-index:2;margin:auto;width:100%;max-width:420px;padding:34px 24px;
+  display:flex;flex-direction:column;align-items:center;min-height:100vh;justify-content:center;gap:0}
+.wordmark{font-size:26px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:baseline;gap:2px}
+.wordmark span{color:var(--green)}
+.mark{width:74px;height:74px;margin:14px 0 6px}
+.tagline{text-align:center;font-size:21px;line-height:1.45;color:var(--green3);font-weight:600;margin:6px 0 40px}
+.land .btn{width:100%;max-width:250px;margin:0 auto}
+.btn{display:block;border:0;border-radius:10px;padding:13px;font-size:15px;font-weight:600;cursor:pointer;text-align:center}
+.btn.primary{background:linear-gradient(180deg,#4d8bff,#1e4fd8);color:#03130c;box-shadow:0 10px 26px -12px rgba(47,107,255,.8)}
+.btn.outline{background:transparent;color:var(--green3);border:1.5px solid var(--green2);border-radius:26px;margin-top:14px}
+.or{font-size:12px;color:var(--mut);margin:12px 0 0}
+.legal{position:absolute;bottom:22px;left:0;right:0;text-align:center;font-size:9.5px;color:#5f766b;padding:0 26px;line-height:1.6}
+
+/* ---------- auth ---------- */
+.auth{padding:26px 0 30px;background:
+  radial-gradient(500px 380px at 50% -60px,rgba(47,107,255,.12),transparent 70%),var(--bg)}
+.topbar{display:flex;align-items:center;height:44px;margin-bottom:6px;position:relative}
+.topbar h1{font-size:17px;font-weight:600;margin:0;position:absolute;left:0;right:0;text-align:center}
+.back{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.06);z-index:2}
+.back svg{width:16px;height:16px;stroke:#cfe6da;fill:none;stroke-width:2}
+.hero{display:flex;flex-direction:column;align-items:center;padding:8px 0 4px}
+.hero .art{width:190px;height:120px;position:relative;margin-bottom:6px}
+.hero h2{font-size:26px;line-height:1.35;margin:0;color:var(--green3);font-weight:700;text-align:center}
+.hero p{font-size:11.5px;color:var(--mut);margin:6px 0 0}
+.form{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+.field{background:linear-gradient(180deg,var(--field2),var(--field));border:1px solid var(--line);border-radius:11px;
+  padding:11px 14px;display:flex;align-items:center;gap:12px;position:relative}
+.field .ico{width:22px;height:22px;flex:0 0 auto;opacity:.85}
+.field .ico svg{width:22px;height:22px;stroke:#dff3e8;fill:none;stroke-width:1.6}
+.field .body{flex:1;min-width:0}
+.field label{display:block;font-size:13px;font-weight:600;color:#eef8f2}
+.field input{width:100%;background:none;border:0;outline:none;color:#fff;font-size:13px;padding:2px 0 0;font-family:inherit}
+.field input::placeholder{color:#4f6a5e;font-size:12px}
+.field .side{width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto;cursor:pointer}
+.field .side svg{width:18px;height:18px;stroke:#8fb3a3;fill:none;stroke-width:1.6}
+.field.small label{font-size:12.5px}
+.row{display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-size:12px}
+.check{display:flex;align-items:center;gap:7px;color:#cfe0d7}
+.check i{width:15px;height:15px;border-radius:3px;background:#e8f3ec;display:inline-block;position:relative}
+.check i.on:after{content:"";position:absolute;left:3px;top:1px;width:8px;height:4px;border-left:2px solid #04211a;
+  border-bottom:2px solid #04211a;transform:rotate(-45deg)}
+.forgot{color:var(--green3)}
+.hint{font-size:10.5px;color:#7f9a8d;margin-top:2px}
+.submit{margin-top:18px}
+.bottomline{text-align:center;font-size:12.5px;color:#9db8ab;margin-top:18px}
+.bottomline a{color:var(--green3);font-weight:600}
+.art-svg{width:100%;height:100%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------- tiny router ---------- */
+var app = document.getElementById('app');
+
+var ICON = {
+  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  lock:'<svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-2.9 7.5-7 9-4.1-1.5-7-4.8-7-9V6l7-3Z"/></svg>',
+  tg:'<svg viewBox="0 0 24 24"><path d="M21 4 3.6 10.5l4.8 1.6L10 19l2.9-3.4 4.2 3L21 4Z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.2-6.4L20 4l-1 3.6A8 8 0 0 1 20 12Z"/><path d="M8.5 9.5c.6 3 3 5.4 6 6l1.2-1.6-2-1-.9.9c-1-.5-1.8-1.3-2.3-2.3l.9-.9-1-2-1.9 1.2Z"/></svg>',
+  tag:'<svg viewBox="0 0 24 24"><path d="M20 12.5 12.5 20 4 11.5V4h7.5L20 12.5Z"/><circle cx="8" cy="8" r="1.4"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+function markSVG(){ return '<svg class="mark" viewBox="0 0 100 100" aria-hidden="true">'+
+  '<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b93ff"/><stop offset="1" stop-color="#1e4fd8"/></linearGradient></defs>'+
+  '<circle cx="50" cy="50" r="46" fill="none" stroke="url(#mg)" stroke-width="2.5" opacity=".55"/>'+
+  '<path d="M26 62 44 40l12 14 18-24" fill="none" stroke="url(#mg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<circle cx="74" cy="30" r="5" fill="#5b93ff"/></svg>'; }
+
+function heroArt(){ return '<svg class="art-svg" viewBox="0 0 190 120" aria-hidden="true">'+
+  '<defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b93ff" stop-opacity=".55"/><stop offset="1" stop-color="#5b93ff" stop-opacity="0"/></linearGradient></defs>'+
+  '<ellipse cx="95" cy="104" rx="58" ry="9" fill="#04140e"/>'+
+  '<path d="M28 88 56 62l16 12 26-34 22 18 20-26" fill="none" stroke="#2f6bff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'+
+  '<path d="M28 88 56 62l16 12 26-34 22 18 20-26v46H28Z" fill="url(#hg)"/>'+
+  '<circle cx="140" cy="32" r="13" fill="#071a14" stroke="#2f6bff" stroke-width="3"/>'+
+  '<path d="M136 32h8M140 28v8" stroke="#5b93ff" stroke-width="3" stroke-linecap="round"/></svg>'; }
+
+function field(o){
+  return '<div class="field"><div class="ico">'+(ICON[o.icon]||'')+'</div>'+
+    '<div class="body"><label>'+o.label+'</label>'+
+    '<input type="'+(o.type||'text')+'" placeholder="'+o.ph+'" '+(o.id?'id="'+o.id+'"':'')+'></div>'+
+    (o.side?'<div class="side">'+o.side+'</div>':'')+'</div>';
+}
+
+var views = {
+
+  landing: function(){
+    return '<div class="screen land"><div class="deco"><i></i><i></i><i></i><i></i></div>'+
+      '<div class="card">'+
+        '<div class="wordmark">Coin<span>rizon</span></div>'+
+        markSVG()+
+        '<div class="tagline">Plan The Trade<br>Trade The Plan</div>'+
+        '<a class="btn primary" href="#/login">Login</a>'+
+        '<div class="or">Or</div>'+
+        '<a class="btn outline" href="#/register">Register</a>'+
+      '</div>'+
+      '<div class="legal">By accessing the website, you confirm that you are at least 18 years old and agree to the terms of use.</div>'+
+    '</div>';
+  },
+
+  login: function(){
+    return '<div class="screen auth"><div class="wrap">'+
+      '<div class="topbar"><a class="back" href="#/">'+ICON.back+'</a><h1>Login</h1></div>'+
+      '<div class="hero"><div class="art">'+heroArt()+'</div>'+
+        '<h2>Welcome Back!</h2><p>Hello there, Login to continue</p></div>'+
+      '<form class="form" onsubmit="return go(\'app.html#/home\')">'+
+        field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email',id:'loginEmail'})+
+        field({icon:'lock',label:'Password',ph:'Enter your password',type:'password',id:'loginPass',side:ICON.eye})+
+        '<div class="row"><div class="check"><i></i> Remember me</div><a class="forgot" href="#/forgot">Forgot your password</a></div>'+
+        '<button class="btn primary submit" type="submit">Login</button>'+
+      '</form>'+
+      '<div class="bottomline">Don\'t Have an account? <a href="#/register">Register</a></div>'+
+    '</div></div>';
+  },
+
+  register: function(){
+    return '<div class="screen auth"><div class="wrap">'+
+      '<div class="topbar"><a class="back" href="#/">'+ICON.back+'</a><h1>Sign Up</h1></div>'+
+      '<div style="padding:10px 0 2px"><h2 style="color:var(--green3);font-size:17px;margin:0">Let\'s Get Started!</h2>'+
+        '<p style="font-size:11px;color:var(--mut);margin:2px 0 0">Hello there, create new account</p></div>'+
+      '<form class="form" onsubmit="return go(\'app.html#/home\')">'+
+        field({icon:'tg',label:'Telegram Account',ph:'Enter your telegram account'})+
+        field({icon:'wa',label:'WhatsApp Account',ph:'Enter your whatsapp account'})+
+        field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email',side:ICON.mail})+
+        field({icon:'shield',label:'Email Code',ph:'Enter your email code'})+
+        field({icon:'lock',label:'Password',ph:'Enter your password',type:'password',side:ICON.eye})+
+        field({icon:'tag',label:'Promotion',ph:'Enter your promotion'})+
+        '<div class="hint">*Telegram or WhatsApp contact method (one of the two is required)</div>'+
+        '<div style="display:grid;place-items:center;padding:6px 0">'+markSVG().replace('class="mark"','class="mark" style="width:64px;height:64px;margin:0"')+'</div>'+
+        '<button class="btn primary submit" type="submit">Register</button>'+
+      '</form>'+
+      '<div class="bottomline">Have an account? <a href="#/login">Login</a></div>'+
+    '</div></div>';
+  },
+
+  forgot: function(){
+    return '<div class="screen auth"><div class="wrap">'+
+      '<div class="topbar"><a class="back" href="#/login">'+ICON.back+'</a><h1>Forgot password</h1></div>'+
+      '<div class="hero" style="padding-top:26px"><h2 style="font-size:21px">Reset your password</h2>'+
+        '<p>Enter your email and we will send a verification code</p></div>'+
+      '<form class="form" onsubmit="return go(\'#/login\')">'+
+        field({icon:'mail',label:'Email Address',ph:'Enter your email address',type:'email'})+
+        '<button class="btn primary submit" type="submit">Send code</button>'+
+      '</form></div></div>';
+  },
+
+  app: function(){
+    return '<div class="screen auth"><div class="wrap" style="padding-top:60px;text-align:center">'+
+      '<h2 style="color:var(--green3)">Behind the login</h2>'+
+      '<p style="color:var(--mut);font-size:13px">Dashboard, wallet, deposit, withdraw, trade ticket and history are being mapped from the reference account and will land here.</p>'+
+      '<div class="bottomline"><a href="#/">back to start</a></div></div></div>';
+  }
+};
+
+function go(hash){ location.hash = hash; return false; }
+
+function render(){
+  var h = (location.hash || '#/').replace('#','');
+  var name = h === '/' ? 'landing' : h.replace(/^\//,'').split('?')[0];
+  app.innerHTML = (views[name] || views.landing)();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

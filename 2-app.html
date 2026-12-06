@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Coinrizon — App</title>
+<style>
+:root{
+  --bg:#050a07; --card:#0a1a2e; --card2:#0c2038; --line:rgba(47,107,255,.13);
+  --green:#2f6bff; --green2:#1e4fd8; --green3:#5b93ff; --red:#ff4d5e;
+  --txt:#e9f4ee; --mut:#7f9a8d; --dim:#4f6a5e;
+  --font:"Noto Sans Arabic","Noto Sans","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:14px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+.demo{background:rgba(255,196,0,.12);color:#ffd76a;font-size:9.5px;text-align:center;padding:4px;letter-spacing:.3px;border-bottom:1px solid rgba(255,196,0,.2)}
+.shell{max-width:440px;margin:0 auto;min-height:100vh;padding-bottom:78px;position:relative}
+
+/* header */
+.hd{display:flex;align-items:center;gap:10px;padding:12px 16px 8px;position:sticky;top:0;z-index:20;
+  background:linear-gradient(180deg,#050a07 70%,rgba(5,10,7,0))}
+.wm{font-size:21px;font-weight:700;letter-spacing:-.4px}
+.wm i{font-style:normal;color:var(--green)}
+.gift{margin-inline-start:auto;font-size:19px}
+.hd .sup{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;background:var(--card);
+  border:1px solid var(--line);display:grid;place-items:center}
+.hd .sup svg{width:17px;height:17px;stroke:var(--green3);fill:none;stroke-width:1.8}
+
+/* carousel */
+.car{margin:2px 12px 0;border-radius:14px;overflow:hidden;position:relative;height:172px;
+  background:linear-gradient(135deg,#123a2a,#07110d);border:1px solid var(--line)}
+.slide{position:absolute;inset:0;padding:16px 16px 26px;opacity:0;transition:opacity .45s;display:flex;flex-direction:column}
+.slide.on{opacity:1}
+.slide h3{margin:0 0 6px;font-size:15.5px;line-height:1.3}
+.slide p{margin:0;font-size:11px;color:#a9c4b6;line-height:1.5}
+.slide .cta{margin-top:auto;align-self:flex-start;background:#ffcf3f;color:#221a00;font-size:10.5px;font-weight:700;
+  border-radius:6px;padding:5px 9px}
+.slide.s1{background:linear-gradient(135deg,#3a2a0c,#0b0f0a)}
+.slide.s2{background:linear-gradient(135deg,#0d2b3a,#07110d)}
+.slide.s3{background:linear-gradient(135deg,#2b0d3a,#07110d)}
+.coin{position:absolute;right:-18px;bottom:-26px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffd76a,#c98b12 60%,#6b4a06);opacity:.85}
+.dots{position:absolute;bottom:8px;right:12px;font-size:9px;color:#cfe6da;background:rgba(0,0,0,.4);
+  padding:1px 7px;border-radius:9px}
+/* marquee */
+.marq{margin:10px 12px 0;background:#0a1a2e;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;
+  gap:8px;padding:7px 10px;overflow:hidden}
+.marq b{font-size:9.5px;color:var(--green3);white-space:nowrap}
+.marq .mv{overflow:hidden;flex:1;white-space:nowrap}
+.marq .mv span{display:inline-block;font-size:10px;color:#a9c4b6;animation:mv 18s linear infinite}
+@keyframes mv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marq .eq{margin-inline-start:auto;color:var(--green3);font-size:13px}
+
+/* quick actions */
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 10px 0;text-align:center}
+.qa a{display:block}
+.qa .ic{width:50px;height:50px;margin:0 auto 6px;border-radius:50%;background:var(--card);border:1px solid var(--line);
+  display:grid;place-items:center}
+.qa .ic svg{width:22px;height:22px;stroke:var(--green3);fill:none;stroke-width:1.7}
+.qa span{font-size:10.5px;color:#cfe6da}
+/* cards row */
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 12px 0}
+.mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:92px;position:relative;overflow:hidden}
+.mini h4{margin:0;font-size:13.5px;font-weight:600}
+.mini u{text-decoration:none;display:block;font-size:11.5px;color:#a9c4b6;margin-top:6px}
+.mini .em{position:absolute;right:8px;bottom:6px;font-size:30px;opacity:.9}
+.sec-h{display:flex;align-items:center;justify-content:space-between;margin:20px 14px 8px}
+.sec-h h3{margin:0;font-size:17px;font-weight:700}
+.sec-h a{font-size:11px;color:var(--mut)}
+/* top trade */
+.tt{display:flex;gap:9px;margin:0 12px;overflow-x:auto;padding-bottom:4px}
+.tt .c{min-width:148px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px}
+.tt .c b{font-size:12.5px}
+.tt .c u{text-decoration:none;display:block;font-family:"DejaVu Sans Mono",monospace;font-size:14px;margin-top:3px}
+.tt .c small{font-size:10px;color:var(--mut)}
+.tt .c .up{color:var(--green)}
+/* market list */
+.mk{margin:0 12px}
+.mk .r{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.05)}
+.mk .av{width:30px;height:30px;border-radius:50%;background:#0d3527;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--green3)}
+.mk .nm{font-size:13px}
+.mk .nm small{display:block;font-size:10px;color:var(--mut);font-family:"DejaVu Sans Mono",monospace}
+.mk .pv{margin-inline-start:auto;text-align:right;font-family:"DejaVu Sans Mono",monospace;font-size:13px}
+.mk .pv small{display:block;font-size:10px;color:#22c55e}
+
+/* assets */
+.prof{display:flex;align-items:center;gap:10px;padding:8px 16px 4px}
+.prof .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(145deg,#1e4fd8,#04402a);display:grid;place-items:center;font-weight:800;color:#03130c}
+.prof h2{margin:0;font-size:15px}
+.prof p{margin:0;font-size:10.5px;color:var(--mut);display:flex;align-items:center;gap:5px}
+.balc{margin:12px;border-radius:14px;padding:14px;color:#0a2a3a;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,#cfe4ff,#a9c8f5 55%,#c9b6f0)}
+.balc .lb{font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px}
+.balc .big{font-size:26px;font-weight:700;margin:8px 0 0;letter-spacing:-.5px}
+.balc .eq{font-size:11px;opacity:.75}
+.balc svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:54px;opacity:.5}
+.b2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 12px}
+.b2 .p{background:linear-gradient(180deg,#4d8bff,#1e4fd8);color:#04150d;border:0;border-radius:8px;padding:12px;font-weight:600;font-size:13.5px}
+.b2 .s{background:transparent;border:1.5px solid var(--green2);color:var(--green3);border-radius:8px;padding:12px;font-weight:600;font-size:13.5px}
+.list{margin:14px 12px 0}
+.list .r{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid rgba(255,255,255,.04);
+  border-radius:10px;padding:12px;margin-bottom:7px}
+.list .r svg{width:18px;height:18px;stroke:var(--green3);fill:none;stroke-width:1.6;flex:0 0 auto}
+.list .r span{font-size:12.5px}
+.list .r .v{margin-inline-start:auto;color:var(--mut);font-size:11.5px;display:flex;align-items:center;gap:6px}
+.list .r .v:after{content:"›";font-size:15px;color:#4a6b5c}
+/* forms */
+.pg{position:relative}
+.pgh{display:flex;align-items:center;padding:12px 14px 6px;gap:10px}
+.pgh .bk{width:30px;height:30px;display:grid;place-items:center}
+.pgh .bk svg{width:16px;height:16px;stroke:#cfe6da;fill:none;stroke-width:2}
+.pgh h1{font-size:15.5px;margin:0;flex:1;text-align:center}
+.pgh .rt{font-size:11.5px;color:#cfe6da;min-width:44px;text-align:right}
+.tabs{display:flex;margin:6px 12px 0;background:#0a1a2e;border-radius:8px;padding:3px;border:1px solid var(--line)}
+.tabs b{flex:1;text-align:center;font-size:12px;padding:8px 0;border-radius:6px;color:#9db8ab;font-weight:600}
+.tabs b.on{background:#0d2b4a;color:#fff;box-shadow:inset 0 -2px 0 var(--green)}
+.row-sel{display:flex;align-items:center;justify-content:space-between;background:#0a1a2e;border:1px solid var(--line);
+  border-radius:8px;padding:12px;margin:10px 12px 0;font-size:12.5px}
+.row-sel .val{color:var(--mut)}
+.lbl{margin:16px 12px 6px;font-size:13.5px;font-weight:700}
+.inp{margin:0 12px;background:#dfe5e3;border-radius:8px;padding:11px 12px;color:#25322d}
+.inp input{width:100%;border:0;background:none;outline:none;font-size:12.5px;color:#25322d;font-family:inherit}
+.inp input::placeholder{color:#8b9a94}
+.hint{margin:7px 12px 0;font-size:10.5px;color:#a9c4b6}
+.submit{display:block;width:calc(100% - 24px);margin:16px 12px 0;border:0;border-radius:8px;padding:13px;
+  background:linear-gradient(180deg,#4d8bff,#1e4fd8);color:#04150d;font-weight:700;font-size:14px}
+.tips{margin:14px 12px 0;font-size:10.5px;color:#ffd76a;line-height:1.6}
+.fiat{display:flex;gap:8px;margin:0 12px}
+.fiat b{flex:1;background:#0a1a2e;border:1px solid var(--line);border-radius:8px;padding:10px 4px;text-align:center;font-size:10.5px;font-weight:600}
+.fiat b i{display:block;font-size:17px;font-style:normal;margin-bottom:3px}
+.fiat b.on{border-color:var(--green);background:#0d2b4a}
+/* sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:60;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .box{width:100%;max-width:440px;margin:0 auto;background:#0a2b21;border-radius:14px 14px 0 0;overflow:hidden}
+.sheet .box b{display:block;text-align:center;padding:15px;font-size:13.5px;font-weight:600;border-bottom:1px solid rgba(255,255,255,.06)}
+.sheet .box b:last-child{color:#cfe6da;border:0}
+/* group */
+.inv{margin:12px;border-radius:14px;padding:18px;background:linear-gradient(120deg,#7de3b6,#bff0d0);color:#0a1a2e;position:relative;overflow:hidden}
+.inv h2{margin:0;font-size:22px;line-height:1.15}
+.inv p{margin:6px 0 0;font-size:11px}
+.comm{margin:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;position:relative}
+.comm .l{font-size:10.5px;color:#a9c4b6}
+.comm .v{font-size:19px;font-weight:700;margin:3px 0}
+.comm .eq{font-size:10.5px;color:var(--mut)}
+.comm .pct{position:absolute;top:12px;right:12px;font-size:10px;background:rgba(47,107,255,.15);color:var(--green3);padding:2px 7px;border-radius:5px}
+.comm .role{position:absolute;bottom:12px;right:12px;font-size:9.5px;border:1px solid rgba(47,107,255,.4);border-radius:12px;padding:2px 8px;color:var(--green3)}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 12px}
+.lv div{border-radius:10px;padding:11px 6px;text-align:center;background:linear-gradient(160deg,#cfd8ff,#e8ecff);color:#2b2f5c}
+.lv div:nth-child(2){background:linear-gradient(160deg,#ffd0e0,#ffe8f0);color:#5c2b40}
+.lv div:nth-child(3){background:linear-gradient(160deg,#c8e8ff,#e6f4ff);color:#20455c}
+.lv u{text-decoration:none;display:block;font-size:16px;font-weight:700}
+.lv small{font-size:10px}
+.tbl{margin:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl .h,.tbl .r{display:grid;grid-template-columns:1fr 1fr 1fr;padding:10px 12px;font-size:11px}
+.tbl .h{background:#0a2340;color:#a9c4b6;font-size:10px}
+.tbl .r{border-top:1px solid rgba(255,255,255,.05)}
+.tbl .r span:nth-child(n+2){text-align:right;font-family:"DejaVu Sans Mono",monospace;font-size:10.5px}
+.exp{margin:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;font-size:10.5px;color:#a9c4b6;line-height:1.65}
+.exp h4{color:#e9f4ee;font-size:12px;margin:0 0 6px}
+/* news */
+.nb{margin:12px;border-radius:14px;height:150px;background:linear-gradient(120deg,#0d2b4a,#07110d);position:relative;overflow:hidden}
+.nb h3{position:absolute;left:14px;top:14px;margin:0;font-size:17px;max-width:60%}
+.nb .dots{left:12px;right:auto}
+.nlist{margin:12px}
+.nlist .it{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.nlist .it .th{width:86px;height:60px;border-radius:8px;background:linear-gradient(135deg,#123a2a,#0b1f18);flex:0 0 auto}
+.nlist .it h4{margin:0;font-size:12px;line-height:1.4}
+.nlist .it small{font-size:9.5px;color:var(--mut);display:block;margin-top:5px}
+.nlist .end{text-align:center;font-size:10.5px;color:var(--dim);padding:14px 0}
+/* tabbar */
+.tb{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#04211a;border-top:1px solid var(--line)}
+.tb .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:62px;position:relative}
+.tb a{display:grid;place-items:center;height:62px}
+.tb svg{width:22px;height:22px;stroke:#5f8474;fill:none;stroke-width:1.8}
+.tb a.on svg{stroke:var(--green3)}
+.tb .mid{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;
+  background:linear-gradient(90deg,#22c55e 0 50%,#ff4d5e 50% 100%);display:grid;place-items:center;
+  box-shadow:0 8px 22px -8px rgba(0,0,0,.9);border:3px solid #04211a}
+.tb .mid svg{width:26px;height:26px;stroke:#fff;stroke-width:2.4}
+.mk .pv small{color:#22c55e}
+.tr-ov .s{color:#ff4d5e}
+.tb .mid{background:linear-gradient(90deg,#22c55e 0 50%,#ff4d5e 50% 100%)}
+</style>
+</head>
+<body>
+
+<div class="shell" id="app"></div>
+
+<script>
+var app = document.getElementById('app');
+
+var I = {
+  home:'<svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/></svg>',
+  team:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.4c3 .2 5.5 2.5 5.5 5.6"/></svg>',
+  news:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>',
+  trade:'<svg viewBox="0 0 24 24"><path d="M4 17 9 10l4 4 7-9"/><path d="M15 5h5v5"/></svg>',
+  calc:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2m4 0h2M8 16h2m4 0h2"/></svg>',
+  invite:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 5v4M16 7h4"/></svg>',
+  copy:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4"/><circle cx="17" cy="9" r="3"/><path d="M2 20c0-3 2.7-5 6-5s6 2 6 5M14 20c0-2 1.5-3.6 3.5-3.6S21 18 21 20"/></svg>',
+  sim:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>',
+  chart:'<svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l4-5 3 3 4-6"/></svg>',
+  lang:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 2.5 15.4 0 18M12 3c-2.5 2.6-2.5 15.4 0 18"/></svg>',
+  tag:'<svg viewBox="0 0 24 24"><path d="M20 12.5 12.5 20 4 11.5V4h7.5L20 12.5Z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-2.9 7.5-7 9-4.1-1.5-7-4.8-7-9V6l7-3Z"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .5l2-2a4 4 0 0 0-5.7-5.7L11 8"/><path d="M14 10a4 4 0 0 0-6-.5l-2 2A4 4 0 0 0 11.7 17L13 16"/></svg>',
+  app:'<svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 18h4"/></svg>',
+  out:'<svg viewBox="0 0 24 24"><path d="M14 4h5v5"/><path d="M19 4l-8 8"/><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5"/></svg>',
+  sup:'<svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="2.5" y="13" width="4" height="6" rx="2"/><rect x="17.5" y="13" width="4" height="6" rx="2"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'
+};
+
+/* live-ish market */
+var mk = [
+  {s:'BTC', p:46649.47, c:8.73},
+  {s:'ETH', p:1453.19, c:11.94},
+  {s:'USDT', p:1.00, c:0.00}
+];
+function money(n){ return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+function tabbar(active){
+  function it(href,icon,key){ return '<a href="'+href+'" class="'+(active===key?'on':'')+'">'+I[icon]+'</a>'; }
+  return '<div class="tb"><div class="in">'+
+    it('#/home','home','home')+it('#/group','team','group')+it('#/news','news','news')+it('#/assets','user','assets')+
+    '<a class="mid" href="#/trade" aria-label="trade">'+I.trade+'</a>'+
+  '</div></div>';
+}
+
+var views = {
+
+home: function(){
+  return '<div class="hd"><div class="wm">Coin<i>rizon</i></div><div class="gift"><svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:#ff9f1c;stroke-width:1.7"><rect x="3" y="9" width="18" height="11" rx="1.5"/><path d="M3 13h18M12 9v11"/><path d="M12 9c-1.8-3-4.6-3-4.6-1.2S10.2 9 12 9c1.8 0 4.6 1.2 4.6-1.2S13.8 6 12 9Z"/></svg></div></div>'+
+  '<div class="car">'+
+    '<div class="slide s1 on"><h3>Team Commission</h3><p>Level 1: 1% · Level 2: 0.5% · Level 3: 0.3%<br>Referral rewards paid on your team\'s trading volume.</p><div class="cta">Invite friends</div><div class="coin"></div><div class="dots">1/4</div></div>'+
+    '<div class="slide s2"><h3>Newcomer Gala</h3><p>Join the newcomer campaign and win an iPhone Duo.</p><div class="cta">Easy to claim</div><div class="dots">2/4</div></div>'+
+    '<div class="slide s3"><h3>Daily Rebates up to 30%</h3><p>Three first-deposit programmes, live this month.</p><div class="cta">Learn more</div><div class="dots">3/4</div></div>'+
+  '</div>'+
+  '<div class="marq"><b><svg viewBox="0 0 24 24" style="width:14px;height:14px;fill:none;stroke:#5b93ff;stroke-width:1.8"><path d="M4 10v4h3l4 3V7L7 10H4Z"/><path d="M15 9a4 4 0 0 1 0 6"/></svg></b><div class="mv"><span>Agent incentives: extra 0.33% daily on Level 1 volume &nbsp;·&nbsp; Agent incentives: extra 0.33% daily on Level 1 volume &nbsp;·&nbsp;</span></div><span class="eq">≡</span></div>'+
+  '<div class="qa">'+
+    '<a href="#/trade"><div class="ic">'+I.calc+'</div><span>Calculator</span></a>'+
+    '<a href="#/group"><div class="ic">'+I.invite+'</div><span>Invite</span></a>'+
+    '<a href="#/trade"><div class="ic">'+I.copy+'</div><span>Copy Trading</span></a>'+
+    '<a href="#/trade"><div class="ic">'+I.sim+'</div><span>Simulation</span></a>'+
+  '</div>'+
+  '<div class="cards">'+
+    '<a class="mini" href="#/group"><h4>My Team</h4><u>4 Persons</u></a>'+
+    '<a class="mini" href="#/trade"><h4>Beginner Tasks</h4><u>Task Center</u></a>'+
+  '</div>'+
+  '<div class="sec-h"><h3>Top Trade</h3><a href="#/trade">All</a></div>'+
+  '<div class="tt">'+
+    '<a class="c" href="#/trade"><b>BTC 28</b><u>46,649.47</u><small>GAME · +8.73%</small></a>'+
+    '<a class="c" href="#/trade"><b>ETH 10</b><u>1,453.19</u><small>SPORTS · +11.94%</small></a>'+
+  '</div>'+
+  '<div class="sec-h"><h3>Market Data</h3><a href="#/trade">More</a></div>'+
+  '<div class="mk" id="mklist"></div>'+
+  '<div style="height:20px"></div>'+tabbar('home');
+},
+
+assets: function(){
+  return '<div class="prof"><div class="logo">C</div><div><h2>Hi, Demo Trader</h2><p>UID: 0000000 <span style="opacity:.6">⧉</span></p></div><div class="sup">'+I.sup+'</div></div>'+
+  '<div class="balc"><div class="lb">Total Assets (USDT) <span style="opacity:.6">◉</span></div>'+
+    '<div class="big">0</div><div class="eq">≈ 0.00</div>'+
+    '<svg viewBox="0 0 300 54" preserveAspectRatio="none"><path d="M0 40 Q40 20 80 34 T160 26 T240 38 T300 30" fill="none" stroke="#3b6ea8" stroke-width="2" opacity=".7"/></svg></div>'+
+  '<div class="b2"><a class="p" href="#/deposit" style="text-align:center;text-decoration:none">Deposit</a><a class="s" href="#/withdraw" style="text-align:center;text-decoration:none">Withdraw</a></div>'+
+  '<div class="list">'+
+    '<a class="r" href="#/deposit">'+I.wallet+'<span>Deposit/Withdrawal Record</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets">'+I.chart+'<span>Asset Details</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets">'+I.chart+'<span>Profit/Loss Report</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets">'+I.lang+'<span>Language Settings</span><span class="v">English</span></a>'+
+    '<a class="r" href="#/assets">'+I.tag+'<span>Pricing Settings</span><span class="v">USD</span></a>'+
+    '<a class="r" href="#/group">'+I.invite+'<span>Invite</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets">'+I.shield+'<span>Security Settings</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets">'+I.link+'<span>Account Binding</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets">'+I.app+'<span>App Download</span><span class="v"></span></a>'+
+    '<a class="r" href="#/assets">'+I.out+'<span>Log Out</span><span class="v"></span></a>'+
+  '</div>'+tabbar('assets');
+},
+
+deposit: function(){
+  return '<div class="pgh"><a class="bk" href="#/assets">'+I.back+'</a><h1>Deposit</h1><a class="rt" href="#/deposit">Record</a></div>'+
+  '<div class="tabs"><b class="on">Cryptocurrency</b><b>Legal tender</b></div>'+
+  '<div class="row-sel" onclick="openSheet()"><span>Type</span><span class="val" id="typeVal">Select Type</span></div>'+
+  '<div class="lbl">Deposit Amount</div>'+
+  '<div class="inp"><input placeholder="Please enter the deposit amount" inputmode="decimal"></div>'+
+  '<div class="hint">Minimum Deposit:30 TRX</div>'+
+  '<button class="submit">Submit</button>'+
+  '<div class="tips">Demo screen. Nothing is submitted and no address is issued in this build.</div>'+
+  '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
+    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="closeSheet()">Cancel</b></div></div>'+
+  tabbar('');
+},
+
+withdraw: function(){
+  return '<div class="pgh"><a class="bk" href="#/assets">'+I.back+'</a><h1>Withdraw</h1><a class="rt" href="#/deposit">Record</a></div>'+
+  '<div class="tabs"><b class="on">Cryptocurrency</b><b>Legal tender</b></div>'+
+  '<div class="row-sel" onclick="openSheet()"><span>Type</span><span class="val" id="typeVal">Select Type</span></div>'+
+  '<div style="text-align:center;margin-top:12px;color:var(--green3);font-size:13px;font-weight:600">0 USDT</div>'+
+  '<div class="lbl">Withdrawal Amount</div>'+
+  '<div class="inp"><input id="wamt" placeholder="Please enter the withdrawal amount" inputmode="decimal" oninput="feeCalc()"></div>'+
+  '<div class="hint">Minimum withdrawal:30 TRX</div>'+
+  '<div style="margin:12px 12px 0;font-size:11.5px;color:#a9c4b6">Transaction Fee: <span id="fee" style="float:right">0.00 USDT</span></div>'+
+  '<div style="margin:6px 12px 0;font-size:11.5px;color:#a9c4b6">Credited amount: <span id="cred" style="float:right">0.00 USDT</span></div>'+
+  '<div class="lbl">Receiving Address</div>'+
+  '<div class="inp"><input placeholder="Enter your receiving address"></div>'+
+  '<button class="submit">Submit</button>'+
+  '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
+    '<b onclick="pickType(this)">USDT(TRC20)</b><b onclick="pickType(this)">TRX</b><b onclick="closeSheet()">Cancel</b></div></div>'+
+  tabbar('');
+},
+
+group: function(){
+  return '<div class="inv"><h2>Invite<br>friends</h2><p>Earn from three levels of your team</p></div>'+
+  '<div class="comm"><div class="l">All earned commissions</div><div class="v">1.1514 USDT</div>'+
+    '<div class="eq">≈ 67.64 EGP</div><div class="pct">6.94%</div><div class="role">team leader</div></div>'+
+  '<div class="lv"><div><u>4</u><small>Level1</small></div><div><u>0</u><small>Level2</small></div><div><u>0</u><small>Level3</small></div></div>'+
+  '<div class="tbl"><div class="h"><span>My Team</span><span>Yesterday\'s commission</span><span>Today\'s commission</span></div>'+
+    '<div class="r"><span>Level1</span><span>0 USDT</span><span>0 USDT</span></div>'+
+    '<div class="r"><span>Level2</span><span>0 USDT</span><span>0 USDT</span></div>'+
+    '<div class="r"><span>Level3</span><span>0 USDT</span><span>0 USDT</span></div></div>'+
+  '<div class="exp"><h4>Commission explanation</h4>'+
+    'Three-tier referral commissions: Level 1 pays 1% of the trading volume of users you invite, Level 2 pays 0.5% of the volume of the users they invite, Level 3 pays 0.3% of the next level down, win or lose. '+
+    'Agent daily salary: 0.33% of the total daily volume of your Level 1 users once they trade 10 USDT or more in a day.</div>'+
+  tabbar('group');
+},
+
+news: function(){
+  var items = [
+    ['A compliance milestone for the platform','00:00:00 02/05/2026'],
+    ['Partner rewards: multi-tier commissions','00:00:00 02/06/2026'],
+    ['Zero risk, real rewards: newcomer campaign','16:00:00 10/13/2026'],
+    ['Daily rebates up to 30% now live','00:00:00 02/08/2026']
+  ];
+  return '<div class="nb"><h3>Win a free iPhone Duo and more</h3><div class="dots">1/2</div></div>'+
+  '<div class="nlist">'+ items.map(function(x){
+    return '<div class="it"><div class="th"></div><div><h4>'+x[0]+'</h4><small>'+x[1]+'</small></div></div>';
+  }).join('') + '<div class="end">No more</div></div>'+ tabbar('news');
+},
+
+trade: function(){
+  return '<style>'+
+    '.tr-head{display:flex;align-items:center;gap:8px;padding:10px 14px 6px}'+
+    '.tr-head .ci{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd76a,#c98b12);display:grid;place-items:center;font-size:13px;font-weight:700;color:#3a2600}'+
+    '.tr-head b{font-size:13px}.tr-head .pct{font-size:10.5px;color:var(--green3)}'+
+    '.tr-head .px{margin-inline-start:auto;font-family:"DejaVu Sans Mono",monospace;font-size:15px;color:var(--green3)}'+
+    '.tr-panels{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;margin:6px 12px 0}'+
+    '.tr-p{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:#0a1a2e}'+
+    '.tr-p .l{font-size:10px;color:#a9c4b6}'+
+    '.tr-p .v{font-size:12.5px;font-family:"DejaVu Sans Mono",monospace;margin-top:2px}'+
+    '.tr-chips{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}'+
+    '.tr-chips b{font-size:9.5px;font-weight:600;border:1px solid rgba(47,107,255,.35);border-radius:4px;padding:1px 6px;color:#cfe6da}'+
+    '.tr-cd{text-align:center;background:#0a2340;border:1px solid rgba(47,107,255,.3)}'+
+    '.tr-cd .t{font-size:17px;font-weight:700;color:#fff;margin-top:2px}'+
+    '.tr-cd .iss{font-size:9px;color:#a9c4b6;margin-top:4px}'+
+    '.tr-chart{position:relative;margin:8px 0 0;height:210px}'+
+    '.tr-chart canvas{width:100%;height:210px;display:block}'+
+    '.tr-ov{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}'+
+    '.tr-ov .s{font-size:40px;font-weight:700;color:#ff4d5e;text-shadow:0 2px 12px rgba(0,0,0,.6)}'+
+    '.tr-ov .c{font-size:12px;color:#e9f4ee}'+
+    '.tr-bar{display:flex;align-items:center;gap:8px;margin:6px 12px 0;background:#0a1a2e;border:1px solid var(--line);border-radius:9px;padding:8px 10px}'+
+    '.tr-bar .rules{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#cfe6da;border:1px solid var(--line);border-radius:5px;padding:3px 7px}'+
+    '.tr-bar .bal{display:flex;align-items:center;gap:5px;font-size:11px;margin-inline-start:auto}'+
+    '.tr-bar .bal small{color:var(--mut);font-size:9.5px}'+
+    '.tr-bar .sim{display:flex;align-items:center;gap:5px;font-size:10px;color:#a9c4b6}'+
+    '.tr-bar .sw{width:30px;height:17px;border-radius:9px;background:var(--green);position:relative}'+
+    '.tr-bar .sw:after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff}'+
+    '.tr-row{display:flex;align-items:center;gap:6px;margin:9px 12px 0;font-size:11px;color:#a9c4b6}'+
+    '.tr-row b{font-size:11px;font-weight:600;border:1px solid var(--line);border-radius:6px;padding:6px 11px;color:#cfe6da}'+
+    '.tr-row b.on{background:#0a2340;border-color:var(--green);color:#fff}'+
+    '.tr-row .pr{margin-inline-start:auto;display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:6px;padding:6px 10px}'+
+    '.tr-lbl{margin:12px 12px 7px;font-size:11.5px;color:#a9c4b6}'+
+    '.tr-types{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 12px}'+
+    '.tr-types b{border:1px solid var(--line);border-radius:7px;padding:7px 2px;text-align:center;font-size:10.5px;font-weight:600;color:#dff3e8;line-height:1.25}'+
+    '.tr-types b i{display:block;font-style:normal;font-size:9px;color:var(--green3);margin-top:2px}'+
+    '.tr-types b.on{background:#0a2340;border-color:var(--green)}'+
+    '.tr-q{display:flex;align-items:center;gap:6px;margin:10px 12px 0}'+
+    '.tr-q .in{flex:1;display:flex;align-items:center;gap:6px;background:#0a2340;border:1px solid var(--line);border-radius:7px;padding:8px 10px}'+
+    '.tr-q .in svg{width:13px;height:13px;stroke:#a9c4b6;fill:none;stroke-width:1.8}'+
+    '.tr-q input{flex:1;background:none;border:0;outline:none;color:#fff;font-size:11.5px;font-family:inherit;width:100%}'+
+    '.tr-q .chip{font-size:10px;color:#cfe6da;border:1px solid var(--line);border-radius:5px;padding:4px 6px}'+
+    '.tr-tt{display:flex;gap:16px;margin:14px 14px 0;font-size:12px;color:#a9c4b6}'+
+    '.tr-tt b{color:#fff;font-weight:600;border-bottom:2px solid var(--green);padding-bottom:4px}'+
+    '.tr-foot{display:flex;gap:14px;justify-content:center;margin:16px 0 6px;font-size:9px;color:#3f5a4e}'+
+    '</style>'+
+  '<div class="tr-head"><div class="ci">B</div><b>BTC/USDT</b><span class="pct" id="trPct">+0.03%</span><span class="px" id="trPx">46743.30</span></div>'+
+  '<div class="tr-panels">'+
+    '<div class="tr-p"><div class="l">Last Draw Res: <span id="trLast">46707.41</span></div>'+
+      '<div class="v" id="trDigits">7 + 4 + 1 = 12</div>'+
+      '<div class="tr-chips"><b>Small</b><b>Even</b><b>Small Even</b></div></div>'+
+    '<div class="tr-p tr-cd"><div class="l" id="trPeriod">1Min</div><div class="t" id="trClock">00:59</div>'+
+      '<div class="iss">Issue No.<span id="trIssue">202612070058</span></div></div>'+
+  '</div>'+
+  '<div class="tr-chart"><canvas id="trCanvas" width="780" height="420"></canvas>'+
+    '<div class="tr-ov"><div style="text-align:center"><div class="s" id="trOv">59s</div><div class="c">Countdown to the draw</div></div></div></div>'+
+  '<div class="tr-bar"><span class="rules">☰ Rules</span>'+
+    '<span class="bal">0 USDT<small>0.00</small></span><span class="sim">Simulation <i class="sw"></i></span></div>'+
+  '<div class="tr-row"><span>Time:</span><b class="on">1Min</b><b>3Min</b><b>5Min</b><span class="pr">Period ›</span></div>'+
+  '<div class="tr-lbl">Select the type:</div>'+
+  '<div class="tr-types" id="trTypes">'+
+    '<b>Big<i>1.95X</i></b><b>Small<i>1.95X</i></b><b>Odd<i>1.95X</i></b><b>Even<i>1.95X</i></b>'+
+    '<b>Big Odd<i>3.80X</i></b><b>Small Odd<i>3.80X</i></b><b>Big Even<i>3.80X</i></b><b>Small Even<i>3.80X</i></b>'+
+  '</div>'+
+  '<div class="tr-q"><div class="in"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><input placeholder="Enter Quantity" inputmode="decimal"></div>'+
+    '<span class="chip">Min</span><span class="chip">X2.5</span><span class="chip">X3</span><span class="chip">All</span></div>'+
+  '<div class="tr-tt"><b>Trade</b><span>My Order</span></div>'+
+  '<div class="tr-foot"><span>COINRIZON</span><span>BINANCE</span><span>CLOUDFLARE</span></div>'+
+  tabbar('');
+}
+};
+
+/* market rows */
+function renderMarket(){
+  var el = document.getElementById('mklist');
+  if(!el) return;
+  el.innerHTML = mk.map(function(m){
+    return '<div class="r"><div class="av">'+m.s.slice(0,1)+'</div>'+
+      '<div class="nm">'+m.s+'<small>$ '+money(m.p)+'</small></div>'+
+      '<div class="pv">'+money(m.p)+'<small>+'+m.c.toFixed(2)+'%</small></div></div>';
+  }).join('');
+}
+
+function openSheet(){ var s=document.getElementById('sheet'); if(s) s.classList.add('on'); }
+function closeSheet(e){ var s=document.getElementById('sheet'); if(s) s.classList.remove('on'); }
+function pickType(el){ var v=document.getElementById('typeVal'); if(v) v.textContent=el.textContent; closeSheet(); }
+function feeCalc(){
+  var a=parseFloat((document.getElementById('wamt')||{}).value)||0;
+  var f=a*0.01;
+  var fe=document.getElementById('fee'), cr=document.getElementById('cred');
+  if(fe) fe.textContent=f.toFixed(2)+' USDT';
+  if(cr) cr.textContent=(a-f).toFixed(2)+' USDT';
+}
+
+function render(){
+  var h=(location.hash||'#/home').replace('#','').replace('/','');
+  var fn=views[h]||views.home;
+  app.innerHTML=fn();
+  if(h==='home'||h==='') renderMarket();
+  window.scrollTo(0,0);
+  if(h==='home'){ startSlides(); startTicker(); } else { stopTicker(); }
+  if(h==='trade'){ startTrade(); } else { stopTrade(); }
+}
+
+var slideTimer=null, slideIdx=0, tickTimer=null;
+function startSlides(){
+  stopSlides(); slideIdx=0;
+  slideTimer=setInterval(function(){
+    var s=document.querySelectorAll('.slide'); if(!s.length) return;
+    s[slideIdx].classList.remove('on'); slideIdx=(slideIdx+1)%s.length; s[slideIdx].classList.add('on');
+  },3200);
+}
+function stopSlides(){ if(slideTimer) clearInterval(slideTimer); slideTimer=null; }
+function startTicker(){
+  stopTicker();
+  tickTimer=setInterval(function(){
+    mk.forEach(function(m){
+      if(m.s==='USDT') return;
+      var d=(Math.random()-.48)*(m.p*0.0012);
+      m.p=Math.max(0.01,m.p+d); m.c=Math.max(-20,Math.min(30,m.c+d/m.p*100));
+    });
+    renderMarket();
+  },1400);
+}
+function stopTicker(){ if(tickTimer) clearInterval(tickTimer); tickTimer=null; }
+
+var tradeTimer=null, trLeft=59, trCandles=null, trPrice=46743.30;
+function seedCandles(){
+  var arr=[], p=46500;
+  for(var i=0;i<48;i++){ var o=p, cl=o+(Math.random()-.45)*90, h=Math.max(o,cl)+Math.random()*40, l=Math.min(o,cl)-Math.random()*40; arr.push({o:o,c:cl,h:h,l:l}); p=cl; }
+  return arr;
+}
+function drawTrade(){
+  var c=document.getElementById('trCanvas'); if(!c||!trCandles) return;
+  var ctx=c.getContext('2d'), W=c.width, H=c.height, padR=118;
+  ctx.clearRect(0,0,W,H);
+  var mn=Infinity,mx=-Infinity; trCandles.forEach(function(k){mn=Math.min(mn,k.l);mx=Math.max(mx,k.h);});
+  var pad=(mx-mn)*0.08||1; mn-=pad; mx+=pad;
+  var Y=function(v){return H-((v-mn)/(mx-mn))*H*0.94-H*0.03;};
+  ctx.font='17px "DejaVu Sans Mono", monospace'; ctx.textAlign='left';
+  for(var g=0;g<5;g++){
+    var val=mn+(mx-mn)*g/4, y=Y(val);
+    ctx.strokeStyle='rgba(255,255,255,.06)'; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W-padR,y); ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle='#5f8474'; ctx.fillText(val.toFixed(0), W-padR+10, y+6);
+  }
+  var gap=(W-padR)/trCandles.length, bw=gap*0.6;
+  trCandles.forEach(function(k,i){
+    var x=i*gap+gap/2, up=k.c>=k.o;
+    ctx.strokeStyle=up?'#22c55e':'#ff4d5e'; ctx.fillStyle=up?'#22c55e':'#ff4d5e';
+    ctx.beginPath(); ctx.moveTo(x,Y(k.h)); ctx.lineTo(x,Y(k.l)); ctx.lineWidth=2; ctx.stroke();
+    var y1=Y(Math.max(k.o,k.c)), y2=Y(Math.min(k.o,k.c));
+    ctx.fillRect(x-bw/2,y1,bw,Math.max(3,y2-y1));
+  });
+  var last=trCandles[trCandles.length-1];
+  ctx.fillStyle='#2f6bff'; ctx.fillRect(W-padR+2, Y(last.c)-14, padR-4, 26);
+  ctx.fillStyle='#04150d'; ctx.font='bold 18px "DejaVu Sans Mono", monospace';
+  ctx.fillText(last.c.toFixed(2), W-padR+8, Y(last.c)+4);
+}
+function startTrade(){
+  stopTrade();
+  trCandles=seedCandles(); trLeft=59;
+  drawTrade();
+  var grid=document.getElementById('trTypes');
+  if(grid){ grid.onclick=function(e){ var b=e.target.closest('b'); if(!b) return; Array.prototype.forEach.call(grid.children,function(x){x.classList.remove('on');}); b.classList.add('on'); }; }
+  tradeTimer=setInterval(function(){
+    trLeft--; if(trLeft<0) trLeft=59;
+    var ck=document.getElementById('trClock'), ov=document.getElementById('trOv');
+    if(ck) ck.textContent='00:'+String(trLeft).padStart(2,'0');
+    if(ov) ov.textContent=trLeft+'s';
+    trPrice += (Math.random()-.48)*18;
+    var last=trCandles[trCandles.length-1];
+    last.c=trPrice; last.h=Math.max(last.h,trPrice); last.l=Math.min(last.l,trPrice);
+    if(trLeft%4===0){ trCandles.shift(); trCandles.push({o:trPrice,c:trPrice,h:trPrice,l:trPrice}); }
+    var pe=document.getElementById('trPx'); if(pe) pe.textContent=trPrice.toFixed(2);
+    drawTrade();
+  },1000);
+}
+function stopTrade(){ if(tradeTimer) clearInterval(tradeTimer); tradeTimer=null; }
+
+window.addEventListener('hashchange', render);
+render();
+</script>
+<script src="games.js"></script>
+<script>/* noop */</script>
+<script>
+</script>
+</body>
+</html>
