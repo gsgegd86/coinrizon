@@ -8,14 +8,15 @@ var LS_G='cz_global_v3', LS_A='cz_acct_v3:';
 /* demo networks: play money only, no address is ever collected or shown */
 var NET={
   'usdt-trc20':{id:'usdt-trc20', label:'USDT (TRC20)', unit:'USDT', minDeposit:30, minWithdraw:30},
-  'trx':{id:'trx', label:'TRX (TRON)', unit:'TRX', minDeposit:300, minWithdraw:300}
+  'trx':{id:'trx', label:'TRX (TRON)', unit:'TRX', minDeposit:300, minWithdraw:300},
+  'vodafone-cash':{id:'vodafone-cash', label:'Vodafone Cash', unit:'EGP', minDeposit:100, minWithdraw:100}
 };
 function netOf(label){
   var k=Object.keys(NET), i;
   for(i=0;i<k.length;i++){ if(NET[k[i]].label===label) return NET[k[i]]; }
   return NET['usdt-trc20'];
 }
-function blankAcct(){ return {bal:1000, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}}; }
+function blankAcct(){ return {bal:0, orders:{btc:[],eth:[]}, draws:{btc:[],eth:[]}, lastOrder:{btc:null,eth:null}}; }
 function sessionEmail(){
   try{ var s=JSON.parse(localStorage.getItem('cz_session_v1')); if(s&&s.email) return s.email; }catch(e){}
   return 'guest@coinrizon.demo';
@@ -676,7 +677,9 @@ function wireDeposit(){
     if(!(amt>0)){ toast('Enter a deposit amount first.'); return; }
     if(amt<n.minDeposit){ toast('Minimum deposit is '+n.minDeposit+' '+n.unit+' on '+n.label+'.'); return; }
     var id=newRef();
-    G.deposits.unshift({id:id,ref:id,email:sessionEmail(),network:n.label,unit:n.unit,amount:amt,at:Date.now(),status:'pending'});
+    var txEl=document.getElementById('czTx');
+    var tx=txEl?String(txEl.value||'').trim():'';
+    G.deposits.unshift({id:id,ref:id,email:sessionEmail(),network:n.label,unit:n.unit,amount:amt,tx:tx,at:Date.now(),status:'pending'});
     save(); showRef(id,n,amt,'deposit');
     toast('Demo deposit '+id+' sent to the admin queue.');
   };
@@ -791,7 +794,7 @@ function reqList(list,kind){
     return '<div class="ad-r" style="flex-wrap:wrap"><b>'+r.ref+'</b> '+(r.network||'')+
       '<span style="opacity:.7">'+r.amount.toFixed(2)+' '+(r.unit||'USDT')+'</span>'+
       '<span class="sp">'+act+'</span>'+
-      '<div style="width:100%;font-size:9px;color:#7f9a8d;word-break:break-all">'+r.email+'</div></div>';
+      '<div style="width:100%;font-size:9px;color:#7f9a8d;word-break:break-all">'+r.email+(r.tx?' · note: '+r.tx:'')+'</div></div>';
   }).join('');
 }
 function viewUsers(){

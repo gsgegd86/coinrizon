@@ -284,7 +284,7 @@ assets: function(){
   function soon(t){ return ' onclick="return czSoon(\''+t+'\')"'; }
   return '<div class="prof"><div class="logo">C</div><div><h2>Hi, '+esc(u.name)+'</h2><p>UID: '+uid+' <span style="opacity:.6">⧉</span></p></div><div class="sup">'+I.sup+'</div></div>'+
   '<div class="balc"><div class="lb">Play balance (USDT) <span style="opacity:.6">◉</span></div>'+
-    '<div class="big">'+money(bal)+'</div><div class="eq">demo credits, no real value</div>'+
+    '<div class="big">'+money(bal)+'</div><div class="eq">≈ '+money(bal*58.74)+' EGP · demo credits, no real value</div>'+
     '<svg viewBox="0 0 300 54" preserveAspectRatio="none"><path d="M0 40 Q40 20 80 34 T160 26 T240 38 T300 30" fill="none" stroke="#3b6ea8" stroke-width="2" opacity=".7"/></svg></div>'+
   '<div class="b2"><a class="p" href="#/deposit" style="text-align:center;text-decoration:none">Deposit</a><a class="s" href="#/withdraw" style="text-align:center;text-decoration:none">Withdraw</a></div>'+
   '<div class="list">'+
@@ -308,12 +308,15 @@ deposit: function(){
   '<div class="lbl">Deposit Amount</div>'+
   '<div class="inp"><input id="depAmt" placeholder="Please enter the deposit amount" inputmode="decimal"></div>'+
   '<div class="hint" id="minHint">Minimum deposit: 30 USDT</div>'+
+  '<div class="lbl">Reference note</div>'+
+  '<div class="inp"><input id="czTx" placeholder="Optional note for the admin, demo only"></div>'+
   '<button class="submit" id="depGo">Submit demo deposit</button>'+
   '<div id="czRef"></div>'+
   '<div class="tips">Play money only. This creates a demo request with a fake reference, an admin approves or rejects it and the play balance moves. No wallet address, no blockchain, no real funds.</div>'+
   '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
     '<b data-net="usdt-trc20" onclick="pickNet(this)">USDT (TRC20)</b>'+
     '<b data-net="trx" onclick="pickNet(this)">TRX (TRON)</b>'+
+    '<b data-net="vodafone-cash" onclick="pickNet(this)">Vodafone Cash</b>'+
     '<b onclick="closeSheet()">Cancel</b></div></div>'+
   tabbar('');
 },
@@ -336,6 +339,7 @@ withdraw: function(){
   '<div class="sheet" id="sheet" onclick="closeSheet(event)"><div class="box" onclick="event.stopPropagation()">'+
     '<b data-net="usdt-trc20" onclick="pickNet(this)">USDT (TRC20)</b>'+
     '<b data-net="trx" onclick="pickNet(this)">TRX (TRON)</b>'+
+    '<b data-net="vodafone-cash" onclick="pickNet(this)">Vodafone Cash</b>'+
     '<b onclick="closeSheet()">Cancel</b></div></div>'+
   tabbar('');
 },
